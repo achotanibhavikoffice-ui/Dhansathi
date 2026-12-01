@@ -15,6 +15,7 @@
     <a href="https://orcid.org/0009-0006-3098-6175"><img src="https://img.shields.io/badge/ORCID-0009--0006--3098--6175-A6CE39?logo=orcid&logoColor=white" alt="ORCID: 0009-0006-3098-6175"></a>
     <img src="https://img.shields.io/badge/Database-Firebase-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
     <img src="https://img.shields.io/badge/Local%20DB-Room-00796B" alt="Room">
+    <a href="https://github.com/achotanibhavikoffice-ui/Dhansathi/actions/workflows/ci.yml"><img src="https://github.com/achotanibhavikoffice-ui/Dhansathi/actions/workflows/ci.yml/badge.svg" alt="DhanSathi CI"></a>
   </p>
 </p>
 

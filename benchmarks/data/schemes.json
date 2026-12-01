@@ -1,0 +1,149 @@
+[
+  {
+    "scheme_id": "PM_KISAN",
+    "name": "PM-KISAN Samman Nidhi",
+    "states": [
+      "Maharashtra",
+      "ALL"
+    ],
+    "min_ha": 0.01,
+    "max_ha": 2.0,
+    "max_income_inr": 250000,
+    "crops": "ALL",
+    "benefit_inr": "INR 6,000/year in three INR 2,000 installments",
+    "documents": [
+      "Aadhaar Card",
+      "7/12 Land Extract (Satbara)",
+      "Bank Passbook (DBT Linked)"
+    ],
+    "portal": "https://pmkisan.gov.in/",
+    "keywords": "pm kisan samman nidhi direct cash transfer 6000 small marginal farmer landholding satbara"
+  },
+  {
+    "scheme_id": "PMFBY",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "states": [
+      "Maharashtra",
+      "ALL"
+    ],
+    "min_ha": 0.1,
+    "max_ha": 25.0,
+    "max_income_inr": 1000000,
+    "crops": "ALL",
+    "benefit_inr": "Crop loss insurance at 2% Kharif / 1.5% Rabi farmer premium",
+    "documents": [
+      "Aadhaar Card",
+      "7/12 Land Extract",
+      "Crop Sowing Certificate",
+      "Bank Account Details"
+    ],
+    "portal": "https://pmfby.gov.in/",
+    "keywords": "pmfby fasal bima crop insurance drought hailstorm pest loss premium kharif rabi"
+  },
+  {
+    "scheme_id": "MH_FARM_POND",
+    "name": "Maharashtra Magel Tyala Shettale (Farm Pond Subsidy)",
+    "states": [
+      "Maharashtra"
+    ],
+    "min_ha": 0.6,
+    "max_ha": 10.0,
+    "max_income_inr": 500000,
+    "crops": "ALL",
+    "benefit_inr": "Up to INR 75,000 subsidy for on-farm rainwater harvesting pond",
+    "documents": [
+      "Maharashtra Domicile",
+      "7/12 & 8A Extract",
+      "Aadhaar Card",
+      "Soil Feasibility Report"
+    ],
+    "portal": "https://mahadbt.maharashtra.gov.in/",
+    "keywords": "maharashtra farm pond shettale rainwater storage drought irrigation mahadbt subsidy 75000"
+  },
+  {
+    "scheme_id": "PMKSY_DRIP",
+    "name": "PMKSY Per Drop More Crop (Micro-Irrigation Subsidy)",
+    "states": [
+      "Maharashtra",
+      "ALL"
+    ],
+    "min_ha": 0.2,
+    "max_ha": 5.0,
+    "max_income_inr": 600000,
+    "crops": "ALL",
+    "benefit_inr": "55% to 80% subsidy on drip and sprinkler micro-irrigation systems",
+    "documents": [
+      "Aadhaar Card",
+      "7/12 & 8A Extract",
+      "Micro-Irrigation Quotation",
+      "Water Source Proof"
+    ],
+    "portal": "https://pmksy.gov.in/",
+    "keywords": "pmksy drip sprinkler micro irrigation water saving subsidy mahadbt 80 percent"
+  },
+  {
+    "scheme_id": "AGRI_MECH",
+    "name": "Sub-Mission on Agricultural Mechanization (SMAM)",
+    "states": [
+      "Maharashtra",
+      "ALL"
+    ],
+    "min_ha": 0.5,
+    "max_ha": 8.0,
+    "max_income_inr": 600000,
+    "crops": "ALL",
+    "benefit_inr": "40% to 50% subsidy on tractors, power tillers, and sprayers",
+    "documents": [
+      "Aadhaar Card",
+      "7/12 Extract",
+      "Dealer Machinery Quotation",
+      "Caste/Small Farmer Certificate"
+    ],
+    "portal": "https://agrimachinery.nic.in/",
+    "keywords": "smam tractor power tiller harvester sprayer mechanization equipment machinery subsidy"
+  },
+  {
+    "scheme_id": "INTEREST_SUBV",
+    "name": "Modified Interest Subvention Scheme (KCC Crop Loan)",
+    "states": [
+      "Maharashtra",
+      "ALL"
+    ],
+    "min_ha": 0.2,
+    "max_ha": 15.0,
+    "max_income_inr": 800000,
+    "crops": "ALL",
+    "benefit_inr": "3% prompt-repayment interest rebate on KCC short-term loans up to INR 3 lakh",
+    "documents": [
+      "Kisan Credit Card (KCC)",
+      "Aadhaar Card",
+      "7/12 Land Record",
+      "Loan Sanction Letter"
+    ],
+    "portal": "https://www.nabard.org/",
+    "keywords": "kcc kisan credit card crop loan interest subvention 4 percent bank rebate"
+  },
+  {
+    "scheme_id": "MH_ONION_HORT",
+    "name": "Maharashtra Horticulture & Onion Storage Support (Kanda Chawl)",
+    "states": [
+      "Maharashtra"
+    ],
+    "min_ha": 0.4,
+    "max_ha": 6.0,
+    "max_income_inr": 700000,
+    "crops": [
+      "Onion",
+      "Pomegranate"
+    ],
+    "benefit_inr": "50% capital subsidy up to INR 87,500 for 25 MT onion storage structure",
+    "documents": [
+      "Maharashtra 7/12 with Onion/Horticulture Entry",
+      "Aadhaar Card",
+      "Storage Blueprint",
+      "Bank Account"
+    ],
+    "portal": "https://mahadbt.maharashtra.gov.in/",
+    "keywords": "onion storage kanda chawl nashik pomegranate horticulture maharashtra mahadbt 87500"
+  }
+]

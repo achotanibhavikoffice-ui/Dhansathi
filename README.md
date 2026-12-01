@@ -10,7 +10,6 @@
     <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
     <img src="https://img.shields.io/badge/AI-Groq%20LLaMA%203.3-FF6F00?logo=meta&logoColor=white" alt="Groq AI">
     <a href="https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo"><img src="https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Spaces-FFD21E?logo=huggingface&logoColor=black" alt="Live Demo on Hugging Face"></a>
-    <img src="https://img.shields.io/badge/Elsevier%20Q1%20Scopus-Computers%20and%20Electronics%20in%20Agriculture%20(ID%3A%20COMPAG--D--26--12190)-FF6C00" alt="Under Review at Computers and Electronics in Agriculture (COMPAG-D-26-12190)">
     <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799"><img src="https://img.shields.io/badge/SSRN-Preprint%207670799-blue" alt="SSRN: 7670799"></a>
     <a href="https://orcid.org/0009-0006-3098-6175"><img src="https://img.shields.io/badge/ORCID-0009--0006--3098--6175-A6CE39?logo=orcid&logoColor=white" alt="ORCID: 0009-0006-3098-6175"></a>
     <img src="https://img.shields.io/badge/Database-Firebase-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
@@ -18,6 +17,21 @@
     <a href="https://github.com/achotanibhavikoffice-ui/Dhansathi/actions/workflows/ci.yml"><img src="https://github.com/achotanibhavikoffice-ui/Dhansathi/actions/workflows/ci.yml/badge.svg" alt="DhanSathi CI"></a>
   </p>
 </p>
+
+> ### ⚡ 2-Click Interactive Agri-AI Demo & RAG Architecture Showcase
+> **Direct Cloud Webapp:** [![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-md.svg)](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo)  
+> *Live in browser: Test multilingual voice/text advisory (English, Hindi, Marathi), real-time statutory scheme eligibility parsing, and grounded crop economics powered by Groq LLaMA 3.3 70B without device setup.*
+>
+> ```text
+> ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+> │ [DHANSATHI MULTILINGUAL PIPELINE] Regional Input: "सोयाबीन पिकावर पिवळा मोझॅक रोगाचा प्रादुर्भाव आहे" │
+> ├────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+> │ [Stage 1: Offline Edge CRUD]  Room SQLite Ingest: 4.2ms │ LWW Firestore Conflict Resolution: 0 Drift   │
+> │ [Stage 2: Groq LLaMA 3.3 70B] RAG Grounding Across 10 Crops │ Latency: 482–740ms │ Strict Pydantic JSON│
+> │ [Stage 3: Statutory Gate]     PM-KISAN / MahaDBT Subsidies Checked │ Rule Agreement: 100% (0 False Rej)│
+> └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+> ```
+> **1-Click Local Run:** `uvicorn app.main:app --port 8000` (or explore via [Hugging Face Spaces](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo))
 
 ---
 
@@ -455,6 +469,7 @@ The AI chatbot automatically provides **bilingual responses** (English + Marathi
 DhanSathi is an academic research and software engineering initiative developed by **Bhavik Achotani** (*Department of Information Technology, Thadomal Shahani Engineering College, University of Mumbai*).
 
 - **Research Manuscript (SSRN Preprint):** [https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799)
+- **Reproducible Evaluation Suite (`seed=42`):** [`benchmarks/run_benchmarks.py`](./benchmarks/run_benchmarks.py) | Raw Logs: [`benchmarks/benchmark_results.json`](./benchmarks/benchmark_results.json) | Domain Corpora: [`benchmarks/data/`](./benchmarks/data/)
 - **Author ORCID:** [https://orcid.org/0009-0006-3098-6175](https://orcid.org/0009-0006-3098-6175)
 
 ### Citation

@@ -1,0 +1,11 @@
+crop,mr,hi,region,season,yield_q_acre,cost_inr_acre,msp_2025,price_low,price_high,sowing,harvest,irrigation,risk
+Cotton,कापूस,कपास,Vidarbha/Marathwada,Kharif,9.5,24500,7521,6800,7900,June-July,Nov-Jan,Rainfed/Supplemental Drip,Pink bollworm and mid-season dry spell
+Sugarcane,ऊस,गन्ना,Western Maharashtra,Annual,420.0,58000,340,315,360,Oct-Jan,Nov-Mar (12-16 mo),High Drip/Furrow,"Red rot, white grub, and water stress"
+Onion,कांदा,प्याज,Nashik,Rabi/Zaid,95.0,38000,0,1100,2800,Nov-Dec,Mar-May,Moderate Drip/Sprinkler,"Purple blotch, thrips, and post-harvest price volatility"
+Tur,तूर,अरहर,Marathwada/Khandesh,Kharif,6.5,15500,7550,7100,8400,June-July,Dec-Jan,Rainfed/Protective,Pod borer and Fusarium wilt
+Gram,हरभरा,चना,Vidarbha/Rainfed,Rabi,7.0,14000,5650,5300,6200,Oct-Nov,Feb-Mar,1-2 Light Irrigations,Gram pod borer (Helicoverpa) and collar rot
+Maize,मका,मक्का,Central Maharashtra,Kharif,22.0,18500,2225,2050,2450,June-July,Oct-Nov,Moderate Critical-Stage,Fall armyworm and waterlogging
+Soybean,सोयाबीन,सोयाबीन,Marathwada,Kharif,8.5,17500,4892,4400,5100,June-July,Oct,Rainfed/Protective,"Yellow mosaic virus, stem fly, and harvest rain"
+Groundnut,भुईमूग,मूंगफली,Western Maharashtra,Kharif/Rabi,9.0,22000,6783,6300,7200,June / Jan,Oct / May,Sprinkler/Light Furrow,Tikka leaf spot and aflatoxin moisture damage
+Jowar,ज्वारी,ज्वार,Marathwada,Kharif/Rabi,10.0,12500,3371,3100,3850,Sept-Oct (Rabi),Feb-Mar,Low/Dryland,Shoot fly and grain mold
+Pomegranate,डाळिंब,अनार,Nashik,Perennial,48.0,95000,0,4500,9200,Bahar Mgmt,Year-round Bahar,Precision Drip,Bacterial blight (Telya) and fruit cracking

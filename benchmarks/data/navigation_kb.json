@@ -1,0 +1,86 @@
+[
+  {
+    "id": "dashboard",
+    "title": "Home Dashboard",
+    "route": "/dashboard",
+    "desc": "Overview of farm income summary, balance cards, and quick shortcuts in English, Hindi, and Marathi."
+  },
+  {
+    "id": "farm_help",
+    "title": "Crop Advisory & Yield Planner",
+    "route": "/farm-help",
+    "desc": "Crop-specific yield, cultivation cost, MSP 2025, risk analysis, and sowing-to-harvest roadmap for 10 Maharashtra crops."
+  },
+  {
+    "id": "schemes",
+    "title": "Government Schemes Checker",
+    "route": "/schemes",
+    "desc": "Deterministic eligibility check for 7 central and state subsidies including PM-KISAN, PMFBY, PMKSY, and Kanda Chawl."
+  },
+  {
+    "id": "seasonal_income",
+    "title": "Seasonal Income Planner",
+    "route": "/seasonal-income",
+    "desc": "Monthly seasonal cash-flow projection, safe spending ceiling, and surplus or deficit savings warnings."
+  },
+  {
+    "id": "cash_diary",
+    "title": "Cash Diary (Track Money)",
+    "route": "/transactions",
+    "desc": "Offline-first Room SQLite income and expense ledger with Marathi, Hindi, and English voice logging."
+  },
+  {
+    "id": "analytics",
+    "title": "Financial Analytics Dashboard",
+    "route": "/analytics",
+    "desc": "Income versus expense trend plots and category spending breakdowns synced with Firestore."
+  },
+  {
+    "id": "ai_saathi",
+    "title": "AI Saathi Bilingual Chat",
+    "route": "/chat",
+    "desc": "Bilingual English and Marathi agricultural conversational companion with contextual follow-ups."
+  },
+  {
+    "id": "nav_chat",
+    "title": "Navigation Assistant",
+    "route": "/navigation-chat",
+    "desc": "In-app voice and text guide that locates screens and deep-links users to relevant workflows."
+  },
+  {
+    "id": "voice_input",
+    "title": "Voice Transaction Capture",
+    "route": "/parse-voice-transaction",
+    "desc": "Hands-free speech-to-text ledger logging across English, Hindi, and Marathi."
+  },
+  {
+    "id": "learning",
+    "title": "Farmer Learning Center",
+    "route": "/learning",
+    "desc": "Offline-cached guides on drip irrigation, soil testing, pest control, and subsidy documentation."
+  },
+  {
+    "id": "tickets",
+    "title": "Support Tickets",
+    "route": "/tickets",
+    "desc": "Create and track farmer assistance requests with offline queuing and cloud status sync."
+  },
+  {
+    "id": "notifications",
+    "title": "Alerts & Reminders",
+    "route": "/notifications",
+    "desc": "FCM push alerts and scheduled sowing, loan-repayment, and scheme deadline reminders."
+  },
+  {
+    "id": "export",
+    "title": "Data Export",
+    "route": "/export",
+    "desc": "Export seasonal ledger history and crop plans for bank loan or extension officer review."
+  },
+  {
+    "id": "settings",
+    "title": "Language & Profile Settings",
+    "route": "/settings",
+    "desc": "Configure English, Hindi, or Marathi UI, voice speed, landholding profile, and offline sync preferences."
+  }
+]

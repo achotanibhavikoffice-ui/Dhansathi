@@ -41,6 +41,8 @@
 
 ---
 
+> **Code Release Note:** Full Android (pp/) and FastAPI (server/) source modules are scheduled for public release upon completion of peer review at *Computers and Electronics in Agriculture* (COMPAG-D-26-12190). In the meantime, you can explore the system interactively via the [Hugging Face Live Demo](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo) or inspect the architecture in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## 🌟 Overview
 
 **DhanSathi** (meaning *"Wealth Companion"*) is a full-stack mobile application built to serve Indian farmers — especially those in rural Maharashtra. It combines **AI-driven agricultural advisory**, **government scheme discovery**, **seasonal income planning**, and **day-to-day financial tracking** into a single, easy-to-use Android app with multilingual support (English, Hindi, and Marathi).

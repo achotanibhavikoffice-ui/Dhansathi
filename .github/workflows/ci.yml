@@ -1,0 +1,33 @@
+name: DhanSathi Repository Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  repo-hygiene-and-docs:
+    name: Repository Hygiene, Gradle Config & Docs Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Gradle configuration files exist and are valid
+        run: |
+          test -f build.gradle.kts
+          test -f settings.gradle.kts
+          test -f gradle.properties
+          test -f gradlew
+          grep -q 'rootProject.name = "DhanSathi"' settings.gradle.kts
+
+      - name: Verify no sensitive credentials are tracked
+        run: |
+          ! git ls-files | grep -E '(^|/)(google-services\.json|firebase-key\.json|\.env)$'
+
+      - name: Verify documentation files and Mermaid diagrams
+        run: |
+          test -s README.md
+          test -s ARCHITECTURE.md
+          test -s .env.example
+          grep -q '```mermaid' ARCHITECTURE.md

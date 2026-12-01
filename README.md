@@ -25,10 +25,8 @@
 
 - [Overview](#-overview)
 - [Key Features](#-key-features)
-- [Architecture](#-architecture)
+- [Architecture](#-architecture) *(see also [ARCHITECTURE.md](ARCHITECTURE.md))*
 - [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Screenshots & Screens](#-screenshots--screens)
 - [Backend API Documentation](#-backend-api-documentation)
 - [Data Sources](#-data-sources)
 - [Getting Started](#-getting-started)
@@ -38,7 +36,7 @@
 - [Environment Variables](#-environment-variables)
 - [Deployment](#-deployment)
 - [Multilingual Support](#-multilingual-support)
-- [Contributors](#-contributors)
+- [Research Manuscript & Citation](#-research-manuscript--citation)
 - [License](#-license)
 
 ---

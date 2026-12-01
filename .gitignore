@@ -1,20 +1,24 @@
 # Build outputs
 /build/
 app/build/
+*.apk
+*.aab
 
-# Gradle
+# Gradle & Kotlin
 .gradle/
 .kotlin/
 
 # Local configuration
 local.properties
 
-# IDE - Android Studio / IntelliJ
+# IDE - Android Studio / IntelliJ / VS Code
 .idea/
+.vscode/
 *.iml
 
-# macOS
+# OS artifacts
 .DS_Store
+Thumbs.db
 
 # NDK
 .externalNativeBuild/
@@ -25,18 +29,22 @@ local.properties
 *.keystore
 *.p12
 
-# Firebase config (contains API keys)
+# Firebase & Secret config
 google-services.json
 app/google-services.json
-
-# Environment / secrets
-.env
 firebase-key.json
+.env
+.env.*
+!.env.example
 
-# Python
+# Python backend artifacts
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
 
-# Misc
+# Logs & Misc
+*.log
 /captures/
 app/proguard-rules.pro.old

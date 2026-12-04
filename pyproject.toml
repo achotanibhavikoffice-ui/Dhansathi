@@ -1,0 +1,21 @@
+[project]
+name = "dhansathi"
+version = "1.0.0"
+description = "Offline-first multilingual (English, Hindi, Marathi) agricultural decision-support and financial companion"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.9.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["server/tests"]

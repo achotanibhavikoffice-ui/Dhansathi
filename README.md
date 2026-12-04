@@ -10,8 +10,6 @@
     <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
     <img src="https://img.shields.io/badge/AI-Groq%20LLaMA%203.3-FF6F00?logo=meta&logoColor=white" alt="Groq AI">
     <a href="https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo"><img src="https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Spaces-FFD21E?logo=huggingface&logoColor=black" alt="Live Demo on Hugging Face"></a>
-
-    <img src="https://img.shields.io/badge/Elsevier%20Q1%20Scopus-Computer%20Standards%20%26%20Interfaces%20(ID%3A%20CSI--D--26--02075)-0F4C81" alt="Under Review at Computer Standards & Interfaces (CSI-D-26-02075)">
     <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799"><img src="https://img.shields.io/badge/SSRN-Preprint%207670799-blue" alt="SSRN: 7670799"></a>
     <a href="https://orcid.org/0009-0006-3098-6175"><img src="https://img.shields.io/badge/ORCID-0009--0006--3098--6175-A6CE39?logo=orcid&logoColor=white" alt="ORCID: 0009-0006-3098-6175"></a>
     <img src="https://img.shields.io/badge/Database-Firebase-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
@@ -33,7 +31,7 @@
 > │ [Stage 3: Statutory Gate]     PM-KISAN / MahaDBT Subsidies Checked │ Rule Agreement: 100% (0 False Rej)│
 > └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 > ```
-> **1-Click Local Run:** `uvicorn app.main:app --port 8000` (or explore via [Hugging Face Spaces](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo))
+> **1-Click Local Run:** `uvicorn server.main:app --port 8000` | **Run Tests:** `python -m pytest server/tests/test_api.py -v` | **Cloud Demo:** [Hugging Face Spaces](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo)
 
 ---
 
@@ -57,7 +55,13 @@
 
 ---
 
-> **Code Release Note:** Full Android (pp/) and FastAPI (server/) source modules are scheduled for public release upon completion of peer review at *Computers and Electronics in Agriculture* (COMPAG-D-26-12190). In the meantime, you can explore the system interactively via the [Hugging Face Live Demo](https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi-demo) or inspect the architecture in [ARCHITECTURE.md](ARCHITECTURE.md).
+## 📂 Repository Layout
+
+- [`app/`](./app/) — Android Kotlin + Jetpack Compose client (`Room` SQLite WAL persistence, integer-paise DAOs, Retrofit `ApiClient.kt`, and `WorkManager` clock-skew-normalized `LwwSyncWorker.kt`).
+- [`server/`](./server/) — Asynchronous FastAPI contract gateway (`main.py`, strict Pydantic v2 `schemas.py` with 1-retry diagnostic repair, deterministic statutory `rule_engine.py`, Hybrid RRF `rag_retriever.py`, SQLite WAL `storage.py`, and automated `tests/test_api.py`).
+- [`demo/`](./demo/) — Standalone Streamlit interactive web showcase (`streamlit_app.py`).
+- [`benchmarks/`](./benchmarks/) — Deterministic (`seed=42`) evaluation harness (`run_benchmarks.py`), structured corpora (`data/schemes.json`, `data/crop_data.csv`, `data/navigation_kb.json`), and raw logs (`benchmark_results.json`).
+- [`paper/`](./paper/) — LaTeX research manuscript (`main.tex`, `references.bib`, and vector benchmark figures).
 
 ## 🌟 Overview
 
@@ -287,12 +291,13 @@ Base URL: `http://localhost:8000`
 | `POST` | `/chat` | General farming chatbot (bilingual) |
 | `POST` | `/navigation-chat` | Navigation assistant chatbot |
 
-### Transactions
+### Transactions & Offline LWW Sync
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/transactions` | Add a new transaction |
-| `GET` | `/transactions/{user_id}` | Get all user transactions |
+| `POST` | `/transactions` | Add or upsert a transaction (integer-paise precision) |
+| `GET` | `/transactions/{user_id}` | Get user transactions and exact paise balance summary |
 | `DELETE` | `/transactions/{transaction_id}` | Delete a transaction |
+| `POST` | `/sync/lww` | Reconcile offline WorkManager batch via skew-normalized LWW + UUID upserts |
 
 ### Voice
 | Method | Endpoint | Description |
@@ -353,67 +358,52 @@ Each crop entry includes: yield per acre, cultivation cost, MSP 2025, market pri
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/mad-mini.git
-   cd mad-mini/myminiproject
+   git clone https://github.com/achotanibhavikoffice-ui/Dhansathi.git
+   cd Dhansathi
    ```
 
 2. **Open in Android Studio**
-   - File → Open → Select the `myminiproject` directory
+   - File → Open → Select the root `Dhansathi` directory (`settings.gradle.kts` includes `:app`)
 
-3. **Configure Firebase**
-   - Place your `google-services.json` in `myminiproject/app/`
-   - Enable **Phone Authentication** in Firebase Console
-   - Enable **Cloud Firestore** database
-   - Enable **Cloud Messaging** for push notifications
+3. **Configure API Base URL & Optional Firebase**
+   - Default emulator backend URL (`http://10.0.2.2:8000/`) is configured in `app/build.gradle.kts` and consumed by `app/src/main/java/com/dhansathi/data/remote/ApiClient.kt`
+   - Optional: Place `google-services.json` in `app/` if connecting live Firebase Auth / FCM
 
-4. **Update API Base URL**
-   - Open `ApiClient.kt` and update the base URL to your backend server address
-
-5. **Build & Run**
+4. **Build & Run**
    ```bash
    ./gradlew assembleDebug
    ```
    Or click ▶️ Run in Android Studio targeting an emulator or physical device (API 24+).
 
-### Backend Server Setup
+### Backend Server & Test Suite Setup
 
-1. **Navigate to server directory**
+1. **Create virtual environment & install dependencies**
    ```bash
-   cd mad-mini/server
+   python -m venv .venv
+   source .venv/bin/activate        # Linux/Mac
+   .venv\Scripts\activate           # Windows
+   pip install -r server/requirements.txt
    ```
 
-2. **Create virtual environment**
+2. **Configure optional Groq LLM environment variable**
    ```bash
-   python -m venv venv
-   source venv/bin/activate        # Linux/Mac
-   venv\Scripts\activate           # Windows
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure environment variables**
-   ```bash
-   # Create .env file
+   # Optional: Create .env file for live Groq LPU Llama 3.3 70B summarization
+   # (All deterministic gates, RAG retrieval, and tests run offline without API keys)
    GROQ_API_KEY=your_groq_api_key_here
    ```
 
-5. **Add Firebase Admin credentials**
-   - Place your Firebase service account key as `firebase-key.json` in the `server/` directory
-
-6. **Run the server**
+3. **Run automated integration & invariant test suite (`IS-1`–`IS-6`)**
    ```bash
-   python main.py
-   ```
-   Or using uvicorn directly:
-   ```bash
-   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+   python -m pytest server/tests/test_api.py -v
    ```
 
-7. **Verify**
-   - Open `http://localhost:8000` — you should see the API status JSON
+4. **Start the FastAPI server**
+   ```bash
+   uvicorn server.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+5. **Verify**
+   - Open `http://localhost:8000` — returns health status, clock-skew `server_time_ms`, and endpoint catalog
    - Interactive docs at `http://localhost:8000/docs` (Swagger UI)
 
 ---
@@ -480,9 +470,9 @@ If you use DhanSathi's offline-first architecture, bilingual pipeline, or determ
 
 ```bibtex
 @article{achotani2026dhansathi,
-  author    = {Achotani, Bhavik},
+  author    = {Achotani, Bhavik Mahesh},
   author+an = {1=orcid:0009-0006-3098-6175},
-  title     = {DhanSathi: Offline-First Multilingual Agricultural Intelligence and Deterministic RAG Architecture on Low-Resource Mobile Edges},
+  title     = {DhanSathi: Offline-First Multilingual Retrieval-Augmented Generation, Deterministic Welfare Rule Gating, and Clock-Skew-Bounded Synchronization for Rural Decision Support},
   journal   = {SSRN Electronic Journal},
   year      = {2026},
   doi       = {10.2139/ssrn.7670799},

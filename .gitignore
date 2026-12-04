@@ -43,6 +43,11 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+uv.lock
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+submission_*/
 
 # Logs & Misc
 *.log

@@ -1,4 +1,4 @@
-name: DhanSathi Repository Checks
+name: DhanSathi CI — Backend Contract Tests & Repository Checks
 
 on:
   push:
@@ -7,18 +7,35 @@ on:
     branches: [main]
 
 jobs:
-  repo-hygiene-and-docs:
-    name: Repository Hygiene, Gradle Config & Docs Validation
+  backend-and-repo-checks:
+    name: FastAPI Contract Suite (IS-1..IS-6) & Gradle/Repo Hygiene
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify Gradle configuration files exist and are valid
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FastAPI server & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r server/requirements.txt
+
+      - name: Run FastAPI API & Invariant Test Suite (IS-1..IS-6)
+        run: |
+          python -m pytest server/tests/test_api.py -v
+
+      - name: Verify Android Gradle & Kotlin module structure
         run: |
           test -f build.gradle.kts
           test -f settings.gradle.kts
-          test -f gradle.properties
-          test -f gradlew
+          test -f gradle/libs.versions.toml
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/com/dhansathi/MainActivity.kt
+          test -f app/src/main/java/com/dhansathi/sync/LwwSyncWorker.kt
           grep -q 'rootProject.name = "DhanSathi"' settings.gradle.kts
 
       - name: Verify no sensitive credentials are tracked

@@ -1,0 +1,60 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.95cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!80, thick, align=center, font=\footnotesize, minimum height=1.12cm, text width=3.35cm, fill=white},
+  tier/.style={rectangle, rounded corners=4pt, draw=blue!50!black, dashed, thick, inner sep=9pt, fill=blue!4},
+  arr/.style={-{Latex[length=2.3mm]}, thick, draw=black!85}
+]
+  \node[box] (ui) {\textbf{Jetpack Compose UI}\\Multilingual EN/HI/MR\\Voice STT \& Ledger Cards};
+  \node[box, right=1.05cm of ui] (room) {\textbf{Room SQLite (WAL)}\\Offline DAOs, Integer Paise\\\& \texttt{is\_dirty} Queue};
+  \node[box, right=1.05cm of room] (wm) {\textbf{WorkManager Sync}\\Handshake Skew $\Delta t_{\mathrm{skew}}$\\\& UUID Upserts};
+
+  \node[box, below=2.15cm of ui] (api) {\textbf{FastAPI REST Gateway}\\\texttt{/schemes}, \texttt{/farm-help},\\\texttt{/parse-voice}, \texttt{/chat}};
+  \node[box, below=2.15cm of room] (gate) {\textbf{Pydantic v2 Gate}\\JSON Schema Draft 2020-12\\1-Retry + Fail-Closed};
+  \node[box, below=2.15cm of wm] (fb) {\textbf{Cloud Sync Plane}\\LWW Replicas, Auth\\\& Push Alerts};
+
+  \node[box, below=2.35cm of api] (rule) {\textbf{Deterministic Engine}\\Eligibility $E(u,s)\in\{0,1\}$\\\& Balance $B_{\mathrm{net}}$ Math};
+  \node[box, below=2.35cm of gate] (rag) {\textbf{Hybrid RRF Retriever}\\Cross-Script Aliases + BM25\\+ Char 3--5g ($k=60$)};
+  \node[box, below=2.35cm of fb] (llm) {\textbf{Groq LPU Inference}\\Llama~3.3~70B Summarizer\\\& EN/HI/MR Translator};
+
+  \begin{pgfonlayer}{background}
+    \node[tier, fit=(ui)(room)(wm), inner sep=9pt] (t1_raw) {};
+    \path (t1_raw.north west) ++(0,0.42cm) coordinate (t1_top);
+    \node[tier, fit=(t1_raw)(t1_top), inner sep=0pt] (t1) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=blue!50!black] at ([xshift=6pt, yshift=-3pt]t1.north west) {Tier 1: Android Offline-First Client (\texttt{app/} -- Kotlin / API 24+)};
+
+    \node[tier, fit=(api)(gate), inner sep=9pt] (t3_raw) {};
+    \path (t3_raw.north west) ++(0,0.42cm) coordinate (t3_top);
+    \node[tier, fit=(t3_raw)(t3_top), inner sep=0pt] (t3) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=blue!50!black] at ([xshift=6pt, yshift=-3pt]t3.north west) {Tier 3: FastAPI \& Contract Gateway (\texttt{server/})};
+
+    \node[tier, fit=(fb), inner sep=9pt] (t2_raw) {};
+    \path (t2_raw.north west) ++(0,0.42cm) coordinate (t2_top);
+    \node[tier, fit=(t2_raw)(t2_top), inner sep=0pt] (t2) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=blue!50!black] at ([xshift=6pt, yshift=-3pt]t2.north west) {Tier 2: Cloud Sync};
+
+    \node[tier, fit=(rule)(rag)(llm), inner sep=9pt] (t4_raw) {};
+    \path (t4_raw.north west) ++(0,0.42cm) coordinate (t4_top);
+    \node[tier, fit=(t4_raw)(t4_top), inner sep=0pt] (t4) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=blue!50!black] at ([xshift=6pt, yshift=-3pt]t4.north west) {Tier 4: Deterministic Rules, Structured Corpora \& Grounded LLM Summarization};
+  \end{pgfonlayer}
+
+  \draw[arr] (ui) -- node[above, font=\scriptsize]{CRUD} (room);
+  \draw[arr] (room) -- node[above, font=\scriptsize]{Dirty} (wm);
+  \draw[arr] (wm.south) -- node[pos=0.45, right, font=\scriptsize, align=left]{LWW Sync\\(\textbf{IS-4, IS-5})} (fb.north);
+  \draw[arr] ([xshift=-12pt]fb.north) -- ++(0,1.02cm) -| node[pos=0.25, above, font=\scriptsize, fill=white, inner sep=1pt]{ACK} ([xshift=14pt]room.south);
+  \draw[arr] ([xshift=-12pt]ui.south) -- node[pos=0.38, left, font=\scriptsize]{HTTPS} ([xshift=-12pt]api.north);
+  \draw[arr] (api) -- node[above, font=\scriptsize]{Validate} (gate);
+  \draw[arr] ([xshift=-10pt]gate.north) -- ++(0,1.02cm) -| node[pos=0.25, above, font=\scriptsize, fill=white, inner sep=1pt]{\textbf{IS-2} Typed JSON} ([xshift=16pt]ui.south);
+  \draw[arr] (api.south) -- node[pos=0.38, right, fill=white, inner sep=1pt, font=\scriptsize]{\textbf{IS-1, IS-3}} (rule.north);
+  \draw[arr] (rule) -- node[above, font=\scriptsize]{Filtered} (rag);
+  \draw[arr] (rag) -- node[above, font=\scriptsize]{\textbf{IS-6}} (llm);
+  \draw[arr] ([xshift=-10pt]llm.north) -- ++(0,1.02cm) -| node[pos=0.25, above, font=\scriptsize, fill=white, inner sep=1pt]{Raw JSON} ([xshift=14pt]gate.south);
+\end{tikzpicture}
+\end{document}

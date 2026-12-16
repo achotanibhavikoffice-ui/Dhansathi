@@ -1,6 +1,5 @@
 """
-DhanSathi Reproducible Interface, Retrieval, Schema-Contract, and Offline-Sync Benchmark Suite
-Target Venue: Elsevier Computer Standards & Interfaces (CSI)
+DhanSathi Reproducible Retrieval, Statutory-Rule, Schema-Contract, and Offline-Sync Benchmark Suite
 Seed: 42 (fully deterministic and reproducible)
 
 Generates:
@@ -8,9 +7,9 @@ Generates:
   - benchmarks/data/crop_data.csv
   - benchmarks/data/navigation_kb.json
   - benchmarks/benchmark_results.json
-  - paper/figures/fig_rag_ablation.pdf
-  - paper/figures/fig_schema_fuzzing.pdf
-  - paper/figures/fig_lww_sync.pdf
+  - paper/figures/fig_rag_ablation.{pdf,png}
+  - paper/figures/fig_schema_fuzzing.{pdf,png}
+  - paper/figures/fig_lww_sync.{pdf,png}
 """
 
 from __future__ import annotations
@@ -34,6 +33,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from scipy import stats
+from scipy.sparse import hstack
+from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -665,6 +666,9 @@ def run_benchmark_2() -> dict[str, Any]:
     X_word = word_vec.fit_transform(doc_texts)
     char_vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))
     X_char = char_vec.fit_transform(doc_texts)
+    X_joint = hstack([X_word, X_char])
+    svd = TruncatedSVD(n_components=48, random_state=SEED)
+    X_lsa = svd.fit_transform(X_joint)
 
     # Alias dictionary for deterministic structured key lookup in DhanSathi Hybrid RRF
     entity_aliases = {}
@@ -788,6 +792,22 @@ def run_benchmark_2() -> dict[str, Any]:
         sc = cosine_similarity(qv, X_char)[0]
         return list(np.argsort(-sc, kind="mergesort"))
 
+    def rank_lsa_svd(q: str) -> list[int]:
+        qj = hstack([word_vec.transform([q]), char_vec.transform([q])])
+        qlsa = svd.transform(qj)
+        sc = cosine_similarity(qlsa, X_lsa)[0]
+        return list(np.argsort(-sc, kind="mergesort"))
+
+    def rank_rrf_no_alias(q: str, k_rrf: int = 60) -> list[int]:
+        r1 = rank_bm25(q)
+        r2 = rank_word_dense(q)
+        r3 = rank_char_dense(q)
+        scores = np.zeros(len(chunks), dtype=np.float64)
+        for rank_list, weight in [(r1, 1.0), (r2, 0.9), (r3, 1.2)]:
+            for pos, doc_i in enumerate(rank_list):
+                scores[doc_i] += weight / (k_rrf + pos + 1)
+        return list(np.argsort(-scores, kind="mergesort"))
+
     def rank_hybrid_rrf(q: str, k_rrf: int = 60) -> list[int]:
         r1 = rank_bm25(q)
         r2 = rank_word_dense(q)
@@ -812,6 +832,8 @@ def run_benchmark_2() -> dict[str, Any]:
         "bm25": rank_bm25,
         "word_tfidf": rank_word_dense,
         "char_subword": rank_char_dense,
+        "lsa_svd": rank_lsa_svd,
+        "rrf_no_alias": rank_rrf_no_alias,
         "hybrid_rrf_key": rank_hybrid_rrf,
     }
 
@@ -862,7 +884,7 @@ def run_benchmark_2() -> dict[str, Any]:
 
     # Paired Wilcoxon signed-rank test on MRR (Hybrid vs each baseline)
     wilcoxon_tests = {}
-    for base in ["bm25", "word_tfidf", "char_subword"]:
+    for base in ["bm25", "word_tfidf", "char_subword", "lsa_svd", "rrf_no_alias"]:
         diff = rr_arrays["hybrid_rrf_key"] - rr_arrays[base]
         nonzero = diff[diff != 0]
         if len(nonzero) > 0:
@@ -1320,10 +1342,10 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
     })
 
     # ---- Figure 2: Multilingual RAG Retrieval Ablation ----
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.6))
-    methods = ["bm25", "word_tfidf", "char_subword", "hybrid_rrf_key"]
-    labels = ["Okapi\nBM25", "Word\nTF-IDF", "Char-Subword\n(3–5g)", "DhanSathi\nHybrid RRF"]
-    colors = ["#64748B", "#94A3B8", "#3B82F6", "#0F4C81"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.7))
+    methods = ["bm25", "char_subword", "lsa_svd", "rrf_no_alias", "hybrid_rrf_key"]
+    labels = ["Okapi\nBM25", "Char 3–5g\nTF-IDF", "Dense LSA\n(SVD-48)", "Subword RRF\n(γ = 0)", "Hybrid RRF\n(IS-6)"]
+    colors = ["#64748B", "#94A3B8", "#0284C7", "#3B82F6", "#0F4C81"]
 
     x = np.arange(len(methods))
     w = 0.25
@@ -1335,43 +1357,46 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
     b_r3 = ax1.bar(x, r3, w, label="Recall@3 (%)", color="#3B82F6")
     b_mrr = ax1.bar(x + w, mrr, w, label="MRR (×100)", color="#0EA5E9")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(labels)
+    ax1.set_xticklabels(labels, fontsize=8.3)
     ax1.set_ylim(0, 118)
     ax1.set_ylabel("Score (%)")
-    ax1.set_title("(a) Overall Retrieval Metrics (N = 300 Queries)")
+    ax1.set_title("(a) Retrieval & Component Ablation (N = 300 Queries)")
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
-    ax1.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.8)
+    ax1.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.6)
     for bars in [b_r1, b_r3, b_mrr]:
         for bar in bars:
             h = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}", ha="center", va="bottom", fontsize=7.2)
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.1, f"{h:.1f}", ha="center", va="bottom", fontsize=6.7)
 
     langs = ["EN", "HI", "MR"]
     lx = np.arange(len(langs))
-    lw = 0.20
-    for idx, (m, lbl, col) in enumerate(zip(methods, ["BM25", "Word TF-IDF", "Char Subword", "Hybrid RRF (IS-6)"], colors)):
-        vals = [b2["metrics"][m]["by_lang"][lg]["recall_at_1_pct"] for lg in langs]
-        bars = ax2.bar(lx + (idx - 1.5) * lw, vals, lw, label=lbl, color=col)
-        if m == "hybrid_rrf_key":
-            for bar in bars:
+    lw = 0.16
+    for idx, (m, lbl, col) in enumerate(zip(methods, ["BM25", "Char 3–5g", "Dense LSA", "RRF (γ=0)", "Hybrid RRF (IS-6)"], colors)):
+        vals = [b2["metrics"][m]["by_lang"][lg]["recall_at_3_pct"] for lg in langs]
+        bars = ax2.bar(lx + (idx - 2.0) * lw, vals, lw, label=lbl, color=col)
+        if m in ("rrf_no_alias", "hybrid_rrf_key"):
+            for lg_i, bar in enumerate(bars):
+                if m == "rrf_no_alias" and lg_i == 0:
+                    continue
                 h = bar.get_height()
-                ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+                ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.0f}%", ha="center", va="bottom", fontsize=6.8, fontweight="bold" if m == "hybrid_rrf_key" else "normal")
     ax2.set_xticks(lx)
     ax2.set_xticklabels(["English\n(n=100)", "Hindi / Hinglish\n(n=100)", "Marathi / Minglish\n(n=100)"])
-    ax2.set_ylim(0, 118)
-    ax2.set_ylabel("Recall@1 (%)")
-    ax2.set_title("(b) Cross-Lingual Recall@1 Breakdown")
+    ax2.set_ylim(0, 127)
+    ax2.set_ylabel("Recall@3 (%)")
+    ax2.set_title("(b) Cross-Lingual Recall@3 Parity Breakdown")
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
-    ax2.legend(loc="upper center", ncol=2, frameon=True, fontsize=7.8)
+    ax2.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.3)
 
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig_rag_ablation.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig_rag_ablation.png", dpi=600, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Figure 3: Pydantic v2 Contract Fuzzing & Recovery ----
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.8))
     r_keys = ["R1_raw_json_loads", "R2_strip_json_no_schema", "R3_pydantic_0_retry", "R4_pydantic_1_retry"]
-    r_labels = ["R1: Raw\njson.loads", "R2: Strip +\nNo Schema", "R3: Pydantic\n(0-Retry)", "R4: DhanSathi\n(1-Retry)"]
+    r_labels = ["R1: Raw\njson.loads", "R2: Strip +\nNo Schema", "R3: Pydantic\n(0-Retry)", "R4: Strict +\n1-Retry (IS-2)"]
     valid_out = [b3["regimes"][k]["total_valid_output_pct"] for k in r_keys]
     leaked = [b3["regimes"][k]["unsafe_leakage_pct"] for k in r_keys]
 
@@ -1380,7 +1405,7 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
     bars1 = ax1.bar(x - bw / 2, valid_out, bw, label="Verified Valid Output (%)", color="#0F4C81")
     bars2 = ax1.bar(x + bw / 2, leaked, bw, label="Unsafe Payload Leakage (%)", color="#DC2626")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(r_labels)
+    ax1.set_xticklabels(r_labels, fontsize=8.4)
     ax1.set_ylim(0, 116)
     ax1.set_ylabel("Share of Payloads (%)")
     ax1.set_title("(a) Contract Regimes (N = 2,000 Payloads)")
@@ -1418,6 +1443,7 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
 
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig_schema_fuzzing.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig_schema_fuzzing.png", dpi=600, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Figure 4: Offline LWW Clock-Skew & ACK-Drop Stress Test ----
@@ -1458,6 +1484,7 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
 
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig_lww_sync.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig_lww_sync.png", dpi=600, bbox_inches="tight")
     plt.close(fig)
 
 

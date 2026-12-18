@@ -11,6 +11,7 @@
     <img src="https://img.shields.io/badge/AI-Groq%20LLaMA%203.3-FF6F00?logo=meta&logoColor=white" alt="Groq AI">
     <a href="https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi"><img src="https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Spaces-FFD21E?logo=huggingface&logoColor=black" alt="Live Demo on Hugging Face"></a>
     <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799"><img src="https://img.shields.io/badge/SSRN-Preprint%207670799-blue" alt="SSRN: 7670799"></a>
+    <img src="https://img.shields.io/badge/Journal-Data%20%26%20Knowledge%20Engineering%20(Q1%20Scopus)-FF6C00" alt="Submitted to Data & Knowledge Engineering (Elsevier, Q1 Scopus)">
     <a href="https://orcid.org/0009-0006-3098-6175"><img src="https://img.shields.io/badge/ORCID-0009--0006--3098--6175-A6CE39?logo=orcid&logoColor=white" alt="ORCID: 0009-0006-3098-6175"></a>
     <img src="https://img.shields.io/badge/Database-Firebase-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
     <img src="https://img.shields.io/badge/Local%20DB-Room-00796B" alt="Room">
@@ -460,6 +461,7 @@ The AI chatbot automatically provides **bilingual responses** (English + Marathi
 
 DhanSathi is an academic research and software engineering initiative developed by **Bhavik Achotani** (*Department of Information Technology, Thadomal Shahani Engineering College, University of Mumbai*).
 
+- **Target Journal Submission:** Submitted to *Data & Knowledge Engineering* (Elsevier, **Q1 Scopus**)
 - **Research Manuscript (SSRN Preprint):** [https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7670799)
 - **Reproducible Evaluation Suite (`seed=42`):** [`benchmarks/run_benchmarks.py`](./benchmarks/run_benchmarks.py) | Raw Logs: [`benchmarks/benchmark_results.json`](./benchmarks/benchmark_results.json) | Domain Corpora: [`benchmarks/data/`](./benchmarks/data/)
 - **Author ORCID:** [https://orcid.org/0009-0006-3098-6175](https://orcid.org/0009-0006-3098-6175)

@@ -1,15 +1,7 @@
-% DhanSathi Manuscript for Data Technologies and Applications (Emerald Publishing)
-% Supports both Double-Anonymous Review Mode (\blindedtrue) and Archival Preprint Mode (\blindedfalse)
+% DhanSathi Manuscript for Intelligent Systems with Applications (Elsevier, Single-Anonymous Review)
 \documentclass[11pt,a4paper]{article}
 
-\newif\ifblinded
-\ifdefined\BuildAnonymous
-  \blindedtrue
-\else
-  \blindedfalse
-\fi
-
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{newtxtext,newtxmath}
@@ -25,17 +17,11 @@
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\ifblinded
-  \hypersetup{
-    pdftitle={DhanSathi: Cross-Script Multilingual Information Retrieval, Deterministic Rule Gating, and Skew-Bounded Synchronization for Hallucination-Free Digital Welfare and Agricultural Advisory},
-    pdfauthor={Anonymous Author}
-  }
-\else
-  \hypersetup{
-    pdftitle={DhanSathi: Cross-Script Multilingual Information Retrieval, Deterministic Rule Gating, and Skew-Bounded Synchronization for Hallucination-Free Digital Welfare and Agricultural Advisory},
-    pdfauthor={Bhavik Mahesh Achotani}
-  }
-\fi
+\hypersetup{
+  pdftitle={DhanSathi: An Offline-First Neuro-Symbolic Decision-Support Architecture with Cross-Script Multilingual RAG, Deterministic Statutory Gating, and Skew-Bounded Synchronization},
+  pdfauthor={Bhavik Mahesh Achotani},
+  pdfkeywords={Neuro-symbolic AI, Retrieval-augmented generation, Multilingual information retrieval, Statutory decision support, JSON schema validation, Offline-first synchronization}
+}
 
 \newcommand{\thinunit}[2]{#1\,\text{#2}}
 \setlength{\parskip}{3pt}
@@ -51,86 +37,78 @@
   belowskip=6pt
 }
 
-\title{\Large\bfseries DhanSathi: Cross-Script Multilingual Information Retrieval, Deterministic Rule Gating, and Skew-Bounded Synchronization for Hallucination-Free Digital Welfare and Agricultural Advisory}
+\title{\Large\bfseries DhanSathi: An Offline-First Neuro-Symbolic Decision-Support Architecture with Cross-Script Multilingual RAG, Deterministic Statutory Gating, and Skew-Bounded Synchronization}
 
-\ifblinded
-  \author{\normalsize\textit{Double-Anonymous Peer Review Manuscript (Author Details Provided Separately on Title Page)}}
-\else
-  \author{\normalsize \textbf{Bhavik Mahesh Achotani}\\
-  \small Department of Information Technology, Thadomal Shahani Engineering College,\\
-  \small University of Mumbai, Mumbai 400050, Maharashtra, India\\
-  \small \texttt{achotanibhavikoffice@gmail.com} \enspace|\enspace ORCID: \href{https://orcid.org/0009-0006-3098-6175}{0009-0006-3098-6175}}
-\fi
+\author{\normalsize \textbf{Bhavik Mahesh Achotani}$^*$\\[2pt]
+\small Department of Information Technology, Thadomal Shahani Engineering College,\\
+\small University of Mumbai, Mumbai 400050, Maharashtra, India\\
+\small $^*$Corresponding author. E-mail: \texttt{achotanibhavikoffice@gmail.com} \enspace|\enspace ORCID: \href{https://orcid.org/0009-0006-3098-6175}{0009-0006-3098-6175}}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent\textbf{Purpose --} Digital public-welfare and agricultural information systems increasingly adopt generative large language models (LLMs), yet unconstrained deployment introduces statutory threshold hallucinations, cross-script Indic retrieval degradation, malformed JSON payloads, and offline clock-skew synchronization errors. This study aims to eliminate these dependability failures in low-connectivity multilingual environments.\\
-\textbf{Design/methodology/approach --} We design and evaluate DhanSathi, an open-source mobile-to-cloud data and retrieval architecture supporting English, Hindi, and Marathi across an Android SQLite Write-Ahead Logging (WAL) client and an asynchronous FastAPI gateway paired with Llama~3.3~70B summarization. Six formal invariants unite conjunctive statutory rule gating, Pydantic~v2 single-retry schema repair, integer-paise balance conservation, handshake clock-skew-normalized Last-Write-Wins (LWW) ordering, idempotent UUID upserts, and cross-script entity-grounded Reciprocal Rank Fusion (RRF).\\
-\textbf{Findings --} Across reproducible benchmarks ($7{,}000$ farmer--scheme pairs, $500$ utterances, $300$ cross-lingual queries, $2{,}000$ fuzzed JSON payloads, and $10{,}000$ skewed write conflicts), DhanSathi reduced statutory false awards from $61.89\text{--}65.98\%$ to $0.00\%$ ($p < 10^{-300}$), lifted cross-lingual Recall@3 from $72.00\%$ (Okapi BM25) and $73.00\%$ (ungrounded RRF) to $89.67\%$ ($p = 3.53 \times 10^{-13}$), achieved $88.75\%$ verified JSON yield with $0.00\%$ unsafe leakage, and eliminated $32.70\%$ clock-skew inversions.\\
-\textbf{Originality/value --} Unlike unconstrained retrieval-augmented generation (RAG) pipelines, DhanSathi proves that coupling cross-script entity-alias RRF with deterministic rule/schema gates and skew-normalized local-first persistence delivers sub-$\thinunit{4}{ms}$ CPU retrieval and zero-hallucination statutory compliance.\\[4pt]
-\textbf{Keywords --} Information retrieval, Retrieval-augmented generation, Multilingual NLP, Hallucination mitigation, Schema validation, Local-first synchronization\\
-\textbf{Article classification --} Research paper
+\noindent Generative large language models (LLMs) offer natural multilingual access to public welfare and rural advisory repositories, yet unconstrained deployment introduces statutory threshold hallucinations, cross-script Indic retrieval collapse, untyped JSON serialization failures, and offline clock-skew synchronization errors. We present \textit{DhanSathi}, an open-source, offline-first neuro-symbolic decision-support architecture supporting English, Hindi, and Marathi across an Android SQLite Write-Ahead Logging (WAL) client and an asynchronous FastAPI gateway paired with Llama~3.3~70B summarization. DhanSathi enforces six formal invariants uniting deterministic conjunctive statutory rule gating, Pydantic~v2 single-retry JSON schema repair, integer-paise balance conservation, handshake clock-skew-normalized Last-Write-Wins (LWW) synchronization, idempotent UUID upserts, and cross-script entity-grounded Reciprocal Rank Fusion (RRF), extended with adaptive out-of-vocabulary (OOV) neural routing. Across a reproducible (\texttt{seed=42}) suite spanning $7{,}000$ farmer--scheme evaluations, $500$ multilingual cash utterances, $300$ in-domain and $60$ zero-alias OOV queries, $2{,}000$ fuzzed JSON payloads, $10{,}000$ skewed conflicts, and $60$--$10{,}000$-chunk scaling, DhanSathi eliminates statutory false awards ($0.00\%$ vs.\ $61.89\text{--}65.98\%$, $p < 10^{-300}$), outperforms a quantized ONNX multilingual transformer (\texttt{paraphrase-multilingual-MiniLM-L12-v2}) on in-domain cross-script Recall@3 ($89.67\%$ vs.\ $64.33\%$, $p = 4.45 \times 10^{-7}$) using $0.29\text{ MB}$ vs.\ $532.47\text{ MB}$ RAM, reaches $95.33\%$ in-domain and $78.33\%$ OOV Recall@3 via adaptive routing, achieves $88.75\%$ verified JSON yield ($0.00\%$ leakage), eliminates $32.70\%$ clock-skew inversions, and sustains $\thinunit{4.2}{ms}$ offline CRUD and $\thinunit{482\text{--}740}{ms}$ online advisory latency.\\[6pt]
+\noindent\textbf{Keywords:} Neuro-symbolic AI; Retrieval-augmented generation; Multilingual information retrieval; Statutory decision support; JSON schema validation; Offline-first synchronization
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Managing digital information accurately across multilingual, resource-constrained communities remains a central challenge in applied information retrieval and data engineering \citep{tzachor2023,fadillah2026dta}. In rural India, public-welfare portals and agricultural knowledge repositories encode critical statutory thresholds---such as acreage caps, state-domicile mandates, income ceilings, and Minimum Support Prices (MSPs)---predominantly in English or formal bureaucratic registers. Smallholder growers querying these repositories in Devanagari Hindi, Devanagari Marathi, or informal Romanized transliterations (Hinglish and Minglish) face severe lexical mismatches and intermittent cellular connectivity \citep{gala2023indictrans2}. While retrieval-augmented generation (RAG) and conversational large language models (LLMs) offer natural text and voice interfaces over domain corpora \citep{lewis2020,gao2023rag,nguyen2026dta}, delegating eligibility verification, structured client responses, or offline ledger synchronization directly to probabilistic generation creates four acute data-integrity hazards:
+Deploying generative artificial intelligence (AI) and large language models (LLMs) inside mission-critical decision-support systems requires reconciling fluent natural-language interaction with strict numerical, legal, and data-persistence guarantees \citep{tzachor2023,benfadhel2026iswa,cortesocana2026iswa}. In rural India, smallholder farmers interact with government welfare programs, crop economics catalogs, and household cash ledgers across English, Devanagari Hindi, Devanagari Marathi, and informal Latin-script transliterations (Hinglish and Minglish) while operating on entry-level smartphones under intermittent cellular connectivity \citep{gala2023indictrans2}. Although retrieval-augmented generation (RAG) grounds conversational LLMs in external domain corpora \citep{lewis2020,gao2023rag,fadillah2026dta}, delegating eligibility adjudication, structured API serialization, or intermittently connected financial state management directly to probabilistic generation creates four acute failure modes:
 
 \begin{enumerate}
-  \item \textbf{Statutory Threshold Hallucination in Generative QA:} Public subsidies such as India's PM-KISAN income-support grant ($\le \thinunit{2.0}{Ha}$ landholding ceiling) and Maharashtra's \textit{Magel Tyala Shettale} farm-pond grant ($\ge \thinunit{0.6}{Ha}$ plus state residency) enforce conjunctive legal predicates. Zero-shot LLMs and soft semantic scorers routinely conflate numeric boundaries, awarding false eligibility to unqualified profiles \citep{tzachor2023,silva2023,fadillah2026dta}.
-  \item \textbf{Cross-Script Lexical Collapse in Indic Information Retrieval:} Users frequently formulate queries in Latin-script Romanized Hindi or Marathi (e.g., \textit{bhuimug sheti kharch} or \textit{harbhara bajar bhav}) against documents indexed in Unicode Devanagari and English. Because Romanized phonetic tokens share zero character $n$-grams with Devanagari script, classical lexical rankers such as Okapi BM25 \citep{robertson2009}, character-subword vectorizers, and unsupervised rank-fusion pipelines suffer sharp recall collapse on Indic queries \citep{yan2024dta,chen2024bge}.
-  \item \textbf{Untyped LLM Serialization Defects at API Boundaries:} Hosted generative APIs frequently emit Markdown code fences, localized currency strings (``\texttt{INR 12,450}''), mismatched enum casing, undeclared keys, or truncated JSON \citep{willard2023,geng2023}. Mobile clients ingesting raw \texttt{json.loads()} outputs without strict JSON Schema validation \citep{bray2017,wright2022jsonschema} risk runtime crashes or corrupted financial state.
-  \item \textbf{Offline Clock-Skew Inversions and Non-Idempotent Retries:} Intermittent rural networks require local-first mobile persistence \citep{kleppmann2019}. However, Last-Write-Wins (LWW) synchronization driven by uncalibrated smartphone wall clocks silently overwrites newer edits when device clocks drift \citep{lamport1978,kleppmann2017}, while non-idempotent background retries duplicate financial transactions whenever cellular acknowledgments (ACKs) drop \citep{saito2005,helland2012}.
+  \item \textbf{Statutory Threshold Hallucination in Probabilistic QA:} Public welfare schemes such as India's PM-KISAN income-support grant ($\le \thinunit{2.0}{Ha}$ landholding ceiling and $\le \thinunit{250{,}000}{INR}$ income cap) and Maharashtra's \textit{Magel Tyala Shettale} farm-pond subsidy ($\ge \thinunit{0.6}{Ha}$ plus state domicile) impose strict conjunctive predicates. Soft semantic matchers and unconstrained LLMs frequently bleed across numeric boundaries, awarding false eligibility to unqualified profiles \citep{tzachor2023,silva2023,fadillah2026dta}.
+  \item \textbf{Cross-Script Lexical Collapse and OOV Generalization Tension:} Rural queries routinely mix Romanized phonetic spellings (e.g., \textit{bhuimug sheti kharch}, \textit{harbhara bajar bhav}) against knowledge bases indexed in English and Unicode Devanagari. Classical lexical rankers (Okapi BM25, word/character TF-IDF), Latent Semantic Analysis (LSA), and even distilled multilingual neural transformers trained primarily on canonical Unicode scripts suffer severe recall collapse on Romanized Indic queries \citep{robertson2009,reimers2020multilingual,chen2024bge}. Conversely, purely dictionary-grounded retrieval risks recall degradation on out-of-vocabulary (OOV) indirect paraphrases, necessitating explicit neuro-symbolic trade-off analysis.
+  \item \textbf{Untyped LLM Serialization Defects at Client--Server Boundaries:} Hosted inference endpoints periodically emit Markdown code fences, localized currency strings (``\texttt{₹1,250}''), mismatched enum casing, extraneous hallucinated keys, or truncated JSON \citep{willard2023,geng2023}. Mobile clients parsing raw \texttt{json.loads()} strings without strict JSON Schema enforcement \citep{bray2017,wright2022jsonschema} suffer silent state corruption or runtime crashes.
+  \item \textbf{Offline Clock-Skew Inversions and Non-Idempotent Cellular Retries:} Local-first mobile persistence is mandatory under rural outages \citep{kleppmann2019}. Yet naive Last-Write-Wins (LWW) synchronization driven by uncalibrated smartphone wall clocks silently overwrites causally newer farmer edits whenever device clocks drift \citep{lamport1978,kleppmann2017}, while non-idempotent retries duplicate financial rows whenever cellular acknowledgments (ACKs) drop \citep{saito2005,helland2012}.
 \end{enumerate}
 
-To resolve these four failure modes within an integrated data-management architecture, this paper investigates four empirical research questions:
+To resolve these four reliability hazards inside a single verifiable intelligent system, this study addresses four empirical research questions:
 \begin{itemize}
-  \item \textbf{RQ1 (Deterministic Statutory \& Ledger Integrity):} Does decoupling conjunctive statutory rule evaluation (\textbf{IS-1}) and integer-paise arithmetic (\textbf{IS-3}) from LLM decoding eliminate false subsidy awards and balance drift across boundary-stress and corrupted inputs?
-  \item \textbf{RQ2 (Cross-Script Indic Retrieval Parity):} How much retrieval gain does coupling a cross-script multilingual entity-alias lexicon with BM25, word-bigram, and character-subword Reciprocal Rank Fusion (\textbf{IS-6}) achieve over individual rankers, dense Latent Semantic Analysis (LSA), and ungrounded RRF ($\gamma = 0$)?
-  \item \textbf{RQ3 (Schema-Constrained Interface Resilience):} How effectively does strict Pydantic~v2 validation paired with bounded single-retry diagnostic repair (\textbf{IS-2}) block unsafe payload leakage while recovering syntactic LLM defects?
-  \item \textbf{RQ4 (Skew-Bounded Offline Synchronization):} Do handshake clock-skew normalization with lexicographic tie-breaking (\textbf{IS-4}) and idempotent UUID upserts (\textbf{IS-5}) eliminate causal write inversions and duplicate records under $\pm\thinunit{5{,}000}{ms}$ clock skew and $20\%$ ACK drops?
+  \item \textbf{RQ1 (Deterministic Statutory \& Ledger Integrity):} Does decoupling conjunctive statutory rule gating (\textbf{IS-1}) and integer-paise arithmetic (\textbf{IS-3}) from LLM generation eliminate false subsidy awards and ledger drift across threshold-boundary and corrupted inputs?
+  \item \textbf{RQ2 (Cross-Script Retrieval, OOV Generalization, \& Scaling):} How does DhanSathi's lightweight cross-script entity-grounded RRF (\textbf{IS-6}) compare against lexical, subword, LSA, and a pretrained ONNX multilingual neural bi-encoder (\texttt{paraphrase-multilingual-MiniLM-L12-v2}) across in-domain Romanized/Devanagari queries, zero-alias OOV paraphrases, memory footprint, and $60$--$10{,}000$-chunk CPU latency scaling—and can adaptive OOV-gated neuro-symbolic routing combine their complementary strengths?
+  \item \textbf{RQ3 (Schema-Constrained Interface Resilience):} How effectively does strict Pydantic~v2 validation paired with bounded single-retry diagnostic repair (\textbf{IS-2}) recover syntactic LLM formatting faults while blocking $100\%$ of semantic and truncation hazards?
+  \item \textbf{RQ4 (Skew-Bounded Offline Synchronization):} Do handshake clock-skew normalization with lexicographic tie-breaking (\textbf{IS-4}) and idempotent UUID upserts (\textbf{IS-5}) eliminate causal write inversions and duplicate records under $\pm\thinunit{5{,}000}{ms}$ clock drift and $20\%$ cellular ACK loss?
 \end{itemize}
 
-This study contributes: (1) a six-invariant neuro-symbolic data and retrieval architecture (\textbf{IS-1}--\textbf{IS-6}); (2) a complete open-source software implementation spanning a Kotlin/Jetpack Compose + WAL-mode Room + WorkManager Android client (\texttt{app/}), an asynchronous FastAPI contract server (\texttt{server/}), a multilingual web demonstrator (\texttt{demo/}), and automated \texttt{pytest} integration checks; (3) a deterministic (\texttt{seed=42}) benchmark suite with component-level RRF ablations and non-parametric statistical tests; and (4) transparent separation between controlled stress benchmarks and live Android/Groq LPU telemetry.
+This work makes four concrete contributions positioned as a verifiable neuro-symbolic intelligent software architecture rather than an agronomic field trial: (1) formal specification of six system invariants (\textbf{IS-1}--\textbf{IS-6}) plus an adaptive OOV-gated neuro-symbolic retrieval router; (2) a complete open-source implementation spanning a Kotlin/Jetpack Compose + WAL-mode Room + WorkManager Android client (\texttt{app/}), an asynchronous FastAPI contract gateway (\texttt{server/}), a live Hugging Face web demonstrator (\texttt{demo/}), and automated \texttt{pytest} integration checks; (3) a deterministic (\texttt{seed=42}) evaluation suite benchmarking $9$ retrieval variants (including quantized ONNX neural embeddings, zero-alias OOV generalization, and $10{,}000$-chunk scaling) with non-parametric statistical tests; and (4) transparent isolation between controlled reproducible benchmarks (B1--B4) and deployed Android/Groq LPU runtime telemetry (B5).
 
 \section{Related Work}\label{sec:related}
 
-\subsection{Domain-Specific RAG and Hallucination Mitigation}
-Retrieval-augmented generation grounds LLM responses in external document stores to curb parametric hallucination \citep{lewis2020,asai2022,gao2023rag}. Recent studies in \textit{Data Technologies and Applications} underscore the importance of structural domain adaptation in RAG pipelines: \citet{fadillah2026dta} introduced \textit{LawRAG} for Indonesian legal provisions, showing that statute-aware chunking and reranking substantially improve regulatory question answering, while \citet{nguyen2026dta} demonstrated structured prompt routing within a RAG framework to guide user clarification workflows. In agricultural knowledge management, \citet{tzachor2023}, \citet{silva2023}, and \citet{shaikh2025} noted that generative assistants struggle with localized numeric eligibility rules and low-connectivity reliability, while \citet{chen2025rag} applied RAG to industrial knowledge bases without deterministic rule gates. DhanSathi extends structured RAG by proving that conjunctive legal eligibility must execute as a deterministic pre-generation filter (\textbf{IS-1}) rather than an LLM prompt instruction.
+\subsection{Evidence-Grounded RAG and Verification in Intelligent Systems}
+Retrieval-augmented generation mitigates parametric LLM hallucination by conditioning responses on retrieved domain evidence \citep{lewis2020,asai2022,gao2023rag}. Recent scholarship in \textit{Intelligent Systems with Applications} emphasizes rigorous benchmarking and deterministic verification around generative pipelines: \citet{benfadhel2026iswa} systematically benchmarked open-source RAG-augmented LLMs in high-stakes cybersecurity workflows, while \citet{cortesocana2026iswa} demonstrated an evidence-grounded RAG verification framework that audits LLM-generated mappings against structured threat taxonomies. Similarly, \citet{fadillah2026dta} (\textit{LawRAG}) applied statute-aware chunking and reranking to legal QA, \citet{nguyen2026dta} integrated structured prompt routing for adaptive clarification, and \citet{chen2025rag} deployed RAG for industrial knowledge bases. In agricultural decision support, \citet{tzachor2023}, \citet{silva2023}, and \citet{shaikh2025} highlighted that unconstrained generative assistants hallucinate numeric policy caps and degrade in low-bandwidth settings. DhanSathi advances this line by enforcing conjunctive statutory eligibility as a deterministic pre-generation gate (\textbf{IS-1}) rather than a post-hoc prompt heuristic.
 
-\subsection{Cross-Lingual Query Variation and Hybrid Information Retrieval}
-Bridging lexical variation between user queries and structured corpora is critical in question-answering systems. \citet{yan2024dta} proposed word-graph query rewriting to reconcile subjective phrasing differences in QA retrieval. In South Asian settings, queries span English, Devanagari morphology, and Romanized Hinglish/Minglish transliteration \citep{gala2023indictrans2}. While multilingual neural bi-encoders such as BGE-M3 \citep{chen2024bge} capture cross-lingual semantics, hosting multi-gigabyte GPU encoders strains low-cost public deployments. Conversely, Okapi BM25 \citep{robertson2009} and classic LSA \citep{deerwester1990} execute rapidly on CPUs but fail across disjoint scripts. Reciprocal Rank Fusion (RRF) \citep{cormack2009} combines heterogeneous rank lists without score calibration; DhanSathi augments multi-granularity RRF with a deterministic cross-script entity-alias map (\textbf{IS-6}), bridging Romanized-to-Devanagari gaps in $\thinunit{3.16}{ms}$ on CPU.
+\subsection{Multilingual Information Retrieval and Neuro-Symbolic Fusion}
+Cross-lingual QA must bridge morphological variation, script shifts, and informal transliteration \citep{yan2024dta,gala2023indictrans2}. Knowledge-distilled multilingual bi-encoders such as \texttt{paraphrase-multilingual-MiniLM-L12-v2} \citep{reimers2020multilingual} and BGE-M3 \citep{chen2024bge} excel at semantic paraphrase matching across Unicode scripts, yet carry substantial memory footprints ($\ge \thinunit{500}{MB}$ RSS on CPU) and degrade on informal Latin-script Indic transliterations. Conversely, Okapi BM25 \citep{robertson2009}, character $n$-grams, and LSA \citep{deerwester1990} run in low memory but fail when Romanized queries share zero character $n$-grams with Devanagari chunks. Reciprocal Rank Fusion (RRF) \citep{cormack2009} merges heterogeneous rankers without score calibration. DhanSathi demonstrates both an ultra-lightweight edge cross-script alias RRF (\textbf{IS-6}, $\thinunit{0.29}{MB}$ index) and an adaptive OOV-gated neuro-symbolic router that selectively elevates neural dense semantics when entity aliases do not match.
 
-\subsection{Typed JSON Contracts and Local-First Data Synchronization}
-Grammar-constrained decoding enforces output syntax via logit masking during local inference \citep{willard2023,geng2023}, but hosted LPU endpoints \citep{abts2022,dubey2024llama3} require server-side JSON Schema Draft~2020-12 enforcement \citep{bray2017,wright2022jsonschema}. For intermittent networks, local-first software \citep{kleppmann2019} and Conflict-Free Replicated Data Types (CRDTs) \citep{shapiro2011,saito2005} rely on monotonic timestamps \citep{lamport1978,kleppmann2017} and idempotent retries \citep{helland2012}. Table~\ref{tab:related_matrix} contrasts DhanSathi against prior literature.
+\subsection{Structured Schema Enforcement and Local-First Synchronization}
+Grammar-constrained decoding restricts token probabilities during local inference \citep{willard2023,geng2023}, but hosted Language Processing Unit (LPU) APIs \citep{abts2022,dubey2024llama3} require server-side JSON Schema Draft~2020-12 boundary contracts \citep{bray2017,wright2022jsonschema}. On intermittently connected mobile devices, local-first architectures \citep{kleppmann2019} and Conflict-Free Replicated Data Types (CRDTs) \citep{shapiro2011,saito2005} depend on calibrated timestamps \citep{lamport1978,kleppmann2017} and idempotent delivery \citep{helland2012}. Table~\ref{tab:related_matrix} situates DhanSathi against prior literature.
 
 \begin{table*}[t]
 \centering
-\caption{Comparison of DhanSathi with prior domain RAG, query-rewriting IR, constrained decoding, and local-first data architectures}\label{tab:related_matrix}
+\caption{Architectural comparison of DhanSathi against prior RAG verification, multilingual IR, constrained decoding, and local-first systems}\label{tab:related_matrix}
 \footnotesize
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}ccccc>{\raggedright\arraybackslash}p{6.2cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}ccccc>{\raggedright\arraybackslash}p{6.1cm}}
 \toprule
-\textbf{Study / System} & \textbf{Det.\ Gate} & \textbf{Strict JSON} & \textbf{Cross-Script RRF} & \textbf{Skew LWW} & \textbf{Idemp.\ Sync} & \textbf{Primary Focus and Limitation Addressed} \\
+\textbf{Study / Framework} & \textbf{Det.\ Gate} & \textbf{Strict JSON} & \textbf{Cross-Script IR} & \textbf{Skew LWW} & \textbf{Idemp.\ Sync} & \textbf{Primary Focus and Gap Addressed} \\
 \midrule
-\citet{fadillah2026dta} (\textit{LawRAG}) & No & No & Partial & No & No & Legal document chunking \& reranking; lacks deterministic numeric eligibility gating and offline sync. \\
-\citet{nguyen2026dta}; \citet{yan2024dta} & No & Partial & No & No & No & Dialogic RAG routing and word-graph QA rewriting; online-only single-script retrieval. \\
-\citet{tzachor2023}; \citet{silva2023} & No & No & Partial & No & No & Agricultural LLM extension analysis; vulnerable to statutory threshold hallucinations. \\
-\citet{chen2025rag} & No & Partial & No & No & No & Industrial RAG assistant; no cross-script Indic subword fusion or statutory rule verification. \\
-\citet{willard2023}; \citet{geng2023} & No & Yes & No & No & No & Token-level grammar masking; requires self-hosted weights unavailable on hosted LPU APIs. \\
-\citet{kleppmann2019}; \citet{shapiro2011} & No & No & No & Yes & Yes & Local-first CRDT replication theory; uncoupled from multilingual RAG and schema-gated APIs. \\
-\textbf{DhanSathi (Ours)} & \textbf{Yes (IS-1)} & \textbf{Yes (IS-2)} & \textbf{Yes (IS-6)} & \textbf{Yes (IS-4)} & \textbf{Yes (IS-5)} & \textbf{Integrated EN/HI/MR data architecture uniting deterministic gating, strict schemas, alias-RRF, and skew-bounded sync.} \\
+\citet{cortesocana2026iswa}; \citet{benfadhel2026iswa} & Partial & No & No & No & No & Evidence-grounded RAG verification and open-LLM benchmarking; online-only English pipelines without offline sync. \\
+\citet{fadillah2026dta}; \citet{nguyen2026dta} & No & Partial & Partial & No & No & Legal chunking/reranking and dialogic RAG routing; lacks conjunctive numeric eligibility gates and local-first sync. \\
+\citet{reimers2020multilingual}; \citet{chen2024bge} & No & No & Semantic & No & No & Multilingual dense bi-encoders; $\ge\thinunit{500}{MB}$ CPU RAM and sensitive to informal Romanized Indic transliteration. \\
+\citet{tzachor2023}; \citet{silva2023}; \citet{shaikh2025} & No & No & Partial & No & No & Agricultural LLM advisory reviews; vulnerable to statutory numeric hallucinations and offline disconnection. \\
+\citet{willard2023}; \citet{geng2023} & No & Yes & No & No & No & Token-level grammar masking; requires self-hosted weights unavailable on hosted LPU inference APIs. \\
+\citet{kleppmann2019}; \citet{shapiro2011} & No & No & No & Yes & Yes & Local-first CRDT replication theory; uncoupled from multilingual RAG and schema-gated LLM boundaries. \\
+\textbf{DhanSathi (Ours)} & \textbf{Yes (IS-1)} & \textbf{Yes (IS-2)} & \textbf{Yes (IS-6+OOV)} & \textbf{Yes (IS-4)} & \textbf{Yes (IS-5)} & \textbf{Integrated EN/HI/MR neuro-symbolic architecture uniting deterministic gating, strict schemas, cross-script/OOV RAG, and skew-bounded sync.} \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
 \section{System Architecture and Formal Invariants}\label{sec:spec}
 
-\subsection{Four-Tier Mobile-to-Cloud Data Topology}
-DhanSathi separates vernacular interaction and generative prose from authoritative rule evaluation and persistence across four tiers (Figure~\ref{fig:arch}): (1) an \textbf{Android Offline-First Client Tier} (Kotlin, Jetpack Compose, WAL-mode Room SQLite, WorkManager) sustaining zero-network local CRUD; (2) a \textbf{Cloud Synchronization Plane} reconciling idempotent LWW deltas; (3) an \textbf{Asynchronous FastAPI Contract Gateway} enforcing closed Pydantic~v2 schemas; and (4) a \textbf{Deterministic Domain \& Hybrid Retrieval Tier} combining structured corpora (\texttt{schemes.json}, \texttt{crop\_data.csv}, \texttt{navigation\_kb.json}) and Hybrid RRF retrieval with bounded Llama~3.3~70B summarization.
+\subsection{Four-Tier Mobile-to-Cloud Neuro-Symbolic Topology}
+DhanSathi decouples probabilistic language generation from authoritative rule evaluation and transactional storage across four tiers (Figure~\ref{fig:arch}): (1) an \textbf{Android Offline-First Client Tier} (Kotlin, Jetpack Compose, WAL-mode Room SQLite, WorkManager) sustaining zero-network local CRUD; (2) a \textbf{Cloud Synchronization Plane} reconciling idempotent LWW deltas; (3) an \textbf{Asynchronous FastAPI Contract Gateway} enforcing closed Pydantic~v2 schemas; and (4) a \textbf{Deterministic Domain \& Multilingual Retrieval Tier} combining structured statutory/crop corpora (\texttt{schemes.json}, \texttt{crop\_data.csv}, \texttt{navigation\_kb.json}) and cross-script RRF retrieval with bounded Llama~3.3~70B summarization.
 
 \begin{figure*}[t]
 \centering
@@ -150,7 +128,7 @@ DhanSathi separates vernacular interaction and generative prose from authoritati
   \node[box, below=2.15cm of wm] (fb) {\textbf{Cloud Sync Plane}\\LWW Replicas, Auth\\\& Push Alerts};
 
   \node[box, below=2.35cm of api] (rule) {\textbf{Deterministic Engine}\\Eligibility $E(u,s)\in\{0,1\}$\\\& Balance $B_{\mathrm{net}}$ Math};
-  \node[box, below=2.35cm of gate] (rag) {\textbf{Hybrid RRF Retriever}\\Cross-Script Aliases + BM25\\+ Char 3--5g ($k=60$)};
+  \node[box, below=2.35cm of gate] (rag) {\textbf{Hybrid RRF Retriever}\\Cross-Script IS-6 + Adaptive\\OOV Neural Routing};
   \node[box, below=2.35cm of fb] (llm) {\textbf{Groq LPU Inference}\\Llama~3.3~70B Summarizer\\\& EN/HI/MR Translator};
 
   \begin{pgfonlayer}{background}
@@ -188,19 +166,19 @@ DhanSathi separates vernacular interaction and generative prose from authoritati
   \draw[arr] ([xshift=-10pt]llm.north) -- ++(0,1.02cm) -| node[pos=0.25, above, font=\scriptsize, fill=white, inner sep=1pt]{Raw JSON} ([xshift=14pt]gate.south);
 \end{tikzpicture}%
 }
-\caption{DhanSathi four-tier data management and retrieval architecture mapping invariants \textbf{IS-1}--\textbf{IS-6} across offline Room SQLite persistence, skew-normalized LWW sync, strict Pydantic~v2 contract gating, deterministic statutory rules, cross-script RRF retrieval, and bounded LLM summarization}\label{fig:arch}
+\caption{DhanSathi four-tier neuro-symbolic decision-support architecture mapping invariants \textbf{IS-1}--\textbf{IS-6} across offline Room SQLite persistence, skew-normalized LWW sync, strict Pydantic~v2 contract gating, deterministic statutory rules, cross-script/OOV retrieval, and bounded LLM summarization.}\label{fig:arch}
 \end{figure*}
 
 \subsection{Formal Specification of System Invariants (IS-1--IS-6)}
 
-\textbf{IS-1 (Deterministic Statutory Eligibility Gate).} Let $u = (u_{\mathrm{state}}, u_{\mathrm{land}}, u_{\mathrm{inc}}, U_{\mathrm{crops}})$ denote a user profile and $\mathcal{S}$ the scheme catalog (\texttt{schemes.json}). Input guard $\Phi(u) \in \{0,1\}$ verifies non-empty residency, finite $u_{\mathrm{land}} \in (0, \infty)$, finite $u_{\mathrm{inc}} \in [0, \infty)$, and $U_{\mathrm{crops}} \neq \emptyset$. For each scheme $s \in \mathcal{S}$ with $K_s$ statutory predicates $\{C_{s,k}\}_{k=1}^{K_s}$, binary eligibility executes deterministically before LLM invocation:
+\textbf{IS-1 (Deterministic Statutory Eligibility Gate).} Let $u = (u_{\mathrm{state}}, u_{\mathrm{land}}, u_{\mathrm{inc}}, U_{\mathrm{crops}})$ denote a farmer profile and $\mathcal{S}$ the structured scheme catalog (\texttt{schemes.json}). Input guard $\Phi(u) \in \{0,1\}$ checks non-empty residency, finite $u_{\mathrm{land}} \in (0, \infty)$, finite $u_{\mathrm{inc}} \in [0, \infty)$, and $U_{\mathrm{crops}} \neq \emptyset$. For each scheme $s \in \mathcal{S}$ encoding $K_s$ statutory predicates $\{C_{s,k}\}_{k=1}^{K_s}$, binary eligibility is evaluated deterministically before invoking the LLM:
 \begin{equation}
   E(u, s) = \Phi(u) \cdot \prod_{k=1}^{K_s} \mathbb{I}\!\left(u_k \in C_{s,k}\right).
   \label{eq:eligibility}
 \end{equation}
-Only the verified subset $\mathcal{S}^+(u) = \{s \in \mathcal{S} \mid E(u, s) = 1\}$ is passed to the multilingual summarizer.
+Only the verified eligible set $\mathcal{S}^+(u) = \{s \in \mathcal{S} \mid E(u, s) = 1\}$ is supplied to the vernacular summarizer.
 
-\textbf{IS-2 (Strict Schema Gate and Single-Retry Repair).} API boundaries enforce closed Pydantic~v2 models $\mathcal{M}$ (\texttt{extra="forbid"}, \texttt{strict=True}) conforming to JSON Schema Draft~2020-12 \citep{wright2022jsonschema} (Appendix~A):
+\textbf{IS-2 (Strict Schema Gate and Single-Retry Repair).} API boundaries enforce closed Pydantic~v2 models $\mathcal{M}$ (\texttt{extra="forbid"}, \texttt{strict=True}) conforming to JSON Schema Draft~2020-12 \citep{wright2022jsonschema} (Appendix~\ref{app:schema}):
 \begin{equation}
   \mathrm{Gate}(y_0) =
   \begin{cases}
@@ -210,40 +188,49 @@ Only the verified subset $\mathcal{S}^+(u) = \{s \in \mathcal{S} \mid E(u, s) = 
   \end{cases}
   \label{eq:pydantic_gate}
 \end{equation}
-where $y_1 = \mathcal{R}(y_0)$ strips Markdown wrappers/preambles, normalizes currency strings and enum casing, and prunes undeclared keys while never fabricating missing required fields, patching truncated JSON, or inverting negative amounts ($V + R + F = N$, unsafe leakage $= 0$).
+where $y_1 = \mathcal{R}(y_0)$ strips Markdown wrappers/preambles, normalizes localized currency strings and enum casing, and prunes undeclared keys while refusing to fabricate missing required fields, complete truncated JSON, or flip negative amounts ($V + R + F = N$, unsafe leakage $= 0$).
 
-\textbf{IS-3 (Integer-Paise Financial Ledger Conservation).} Cash-diary mutations store integer paise ($1\text{ INR} = 100\text{ paise}$) across Room and backend SQLite WAL tables:
+\textbf{IS-3 (Integer-Paise Financial Ledger Conservation).} Cash-diary entries store integer paise ($1\text{ INR} = 100\text{ paise}$) across Room and backend SQLite WAL tables:
 \begin{equation}
   B_{\mathrm{net}} = \frac{1}{100}\left(\sum_{i=1}^{N_{\mathrm{inc}}} \lfloor 100\, R_i + 0.5 \rfloor - \sum_{j=1}^{N_{\mathrm{exp}}} \lfloor 100\, C_j + 0.5 \rfloor\right),
   \label{eq:ledger}
 \end{equation}
-eliminating IEEE-754 binary floating-point drift ($\epsilon_{\mathrm{bal}} = \thinunit{0.00}{INR}$).
+eliminating IEEE-754 binary floating-point rounding drift ($\epsilon_{\mathrm{bal}} = \thinunit{0.00}{INR}$).
 
-\textbf{IS-4 (Clock-Skew-Normalized LWW Total Ordering).} Prior to batch synchronization, the mobile worker estimates server clock offset $\Delta t_{\mathrm{skew}} = t_{\mathrm{server}} - t_{\mathrm{client}} - \frac{1}{2}\mathrm{RTT}$ and normalizes offline mutation timestamps $t_{\mathrm{norm}} = t_{\mathrm{device}} + \Delta t_{\mathrm{skew}}$. Concurrent updates $(t_a, r_a)$ and $(t_b, r_b)$ reconcile under a strict lexicographic total order:
+\textbf{IS-4 (Clock-Skew-Normalized LWW Total Ordering).} Prior to synchronization, the client worker estimates server offset $\Delta t_{\mathrm{skew}} = t_{\mathrm{server}} - t_{\mathrm{client}} - \frac{1}{2}\mathrm{RTT}$ and normalizes offline timestamps $t_{\mathrm{norm}} = t_{\mathrm{device}} + \Delta t_{\mathrm{skew}}$. Concurrent writes $(t_a, r_a)$ and $(t_b, r_b)$ reconcile under a strict lexicographic total order:
 \begin{equation}
   (t_a, r_a) \prec_{\mathrm{LWW}} (t_b, r_b) \iff t_a < t_b \;\lor\; \bigl(t_a = t_b \land r_a <_{\mathrm{lex}} r_b\bigr),
   \label{eq:lww_order}
 \end{equation}
-ensuring Strong Eventual Consistency (SEC) \citep{shapiro2011} across out-of-order cellular replays.
+guaranteeing Strong Eventual Consistency (SEC) \citep{shapiro2011} across out-of-order cellular delivery.
 
-\textbf{IS-5 (Idempotent UUID Upserts and Post-ACK Clearing).} Offline mutations receive RFC~4122 UUID primary keys and \texttt{is\_dirty = 1} inside a local WAL transaction, reconcile via idempotent \texttt{POST /sync/lww} upserts, and clear \texttt{is\_dirty = 0} strictly after durable server ACK receipt \citep{helland2012}.
+\textbf{IS-5 (Idempotent UUID Upserts and Post-ACK Clearing).} Offline mutations receive RFC~4122 UUID primary keys and \texttt{is\_dirty = 1} inside a local WAL commit, synchronize via idempotent \texttt{POST /sync/lww} upserts, and clear \texttt{is\_dirty = 0} strictly after durable server ACK receipt \citep{helland2012}.
 
-\textbf{IS-6 (Cross-Script Entity-Alias and Multi-Granularity RRF Retrieval).} Over domain chunks $d \in \mathcal{D}$ and multilingual query $q$, DhanSathi fuses Okapi BM25 ($r_{\mathrm{BM25}}$), word 1--2-gram TF-IDF cosine ($r_{\mathrm{word}}$), and character 3--5-gram subword cosine ($r_{\mathrm{char}}$) via weighted RRF ($k=60$) \citep{cormack2009} coupled with a cross-script multilingual alias resolver $\mathcal{A}(q)$ mapping Devanagari, Hindi, Marathi, and Romanized variants to canonical entity identifiers:
+\textbf{IS-6 (Edge Cross-Script RRF and Adaptive OOV-Gated Neuro-Symbolic Routing).} Over corpus chunks $d \in \mathcal{D}$ and multilingual query $q$, DhanSathi's edge retriever fuses Okapi BM25 ($r_{\mathrm{BM25}}$), word 1--2-gram TF-IDF ($r_{\mathrm{word}}$), and character 3--5-gram subword cosine ($r_{\mathrm{char}}$) via weighted RRF ($k=60$) \citep{cormack2009} augmented by a cross-script multilingual entity-alias resolver $\mathcal{A}(q)$ mapping English, Devanagari, and Romanized variants to canonical entity identifiers:
 \begin{equation}
   \mathrm{Score}_{\mathrm{IS6}}(q, d) = \sum_{m \in \{\mathrm{BM25},\, \mathrm{word},\, \mathrm{char}\}} \frac{w_m}{k + r_m(q, d)} + \gamma\,\mathbb{I}\!\bigl(\mathrm{entity}(d) \in \mathcal{A}(q)\bigr),
   \label{eq:hybrid_rrf}
 \end{equation}
-with $(w_{\mathrm{BM25}}, w_{\mathrm{word}}, w_{\mathrm{char}}) = (1.0, 0.9, 1.2)$ and $\gamma = 0.035$, preserving fine-grained aspect ranking (economics vs.\ agronomy vs.\ risk vs.\ required documents) within matched entities.
+with $(w_{\mathrm{BM25}}, w_{\mathrm{word}}, w_{\mathrm{char}}) = (1.0, 0.9, 1.2)$ and $\gamma = 0.035$. When a lightweight ONNX multilingual bi-encoder ($r_{\mathrm{neural}}$) is available server-side, \textbf{Adaptive OOV-Gated Routing} dynamically switches rank weights conditioned on whether $\mathcal{A}(q)$ fires:
+\begin{equation}
+  \mathrm{Score}_{\mathrm{Adap}}(q, d) =
+  \begin{cases}
+    \mathrm{Score}_{\mathrm{IS6}}(q, d) + \dfrac{1.1}{k + r_{\mathrm{neural}}(q, d)}, & \mathcal{A}(q) \neq \emptyset \;\text{(entity-grounded)}, \\[8pt]
+    \dfrac{0.5}{k + r_{\mathrm{BM25}}} + \dfrac{0.3}{k + r_{\mathrm{word}}} + \dfrac{0.4}{k + r_{\mathrm{char}}} + \dfrac{3.6}{k + r_{\mathrm{neural}}}, & \mathcal{A}(q) = \emptyset \;\text{(OOV fallback)}.
+  \end{cases}
+  \label{eq:adaptive_oov}
+\end{equation}
+Equation~\eqref{eq:adaptive_oov} prevents three sparse rankers from outvoting cross-lingual neural semantics on unseen synonyms while retaining deterministic Romanized entity grounding whenever $\mathcal{A}(q) \neq \emptyset$.
 
 \section{Software Implementation}\label{sec:impl}
 
-The Android client (\texttt{app/}, Kotlin, API~24+, Jetpack Compose Material~3, Room~2.6, Retrofit~2.11, WorkManager~2.10) enables single-tap English, Hindi, and Marathi switching and non-blocking \path{WRITE_AHEAD_LOGGING} SQLite persistence (\path{AppDatabase.kt}, \path{DhanSathiDao.kt}). \path{LwwSyncWorker.kt} performs the health-endpoint clock-skew handshake and post-ACK \path{markAcknowledgedClean()} transition.
+The Android client (\texttt{app/}, Kotlin, API~24+, Jetpack Compose Material~3, Room~2.6, Retrofit~2.11, WorkManager~2.10) supports instant English, Hindi, and Marathi UI switching and non-blocking \path{WRITE_AHEAD_LOGGING} SQLite persistence (\path{AppDatabase.kt}, \path{DhanSathiDao.kt}). \path{LwwSyncWorker.kt} executes the server clock-skew handshake and post-ACK \path{markAcknowledgedClean()} clearance.
 
-The FastAPI backend (\texttt{server/}) isolates deterministic data processing from generative summarization across 18 REST endpoints (Table~\ref{tab:api_catalog}): \path{schemas.py} (\textbf{IS-2}), \path{rule_engine.py} (\textbf{IS-1}, \textbf{IS-3}, Devanagari numeral normalization, negation/cancellation detection, and 12-month seasonal income smoothing), \path{rag_retriever.py} (\textbf{IS-6} indexing $60$ structured chunks across $10$ Maharashtra crops, $7$ statutory schemes, $14$ app navigation routes, and $2$ system troubleshooting guides), \path{storage.py} (SQLite WAL + \textbf{IS-4}/\textbf{IS-5}), and \path{llm_gateway.py} (invoking Groq \path{llama-3.3-70b-versatile} at $T=0.1\text{--}0.2$ with deterministic template fallback offline), verified continuously via \texttt{pytest} (\path{server/tests/test_api.py}).
+The FastAPI backend (\texttt{server/}) separates deterministic verification from generative summarization across 18 REST endpoints (Table~\ref{tab:api_catalog}): \path{schemas.py} (\textbf{IS-2}), \path{rule_engine.py} (\textbf{IS-1}, \textbf{IS-3}, Devanagari digit normalization, negation/cancellation parsing, and 12-month seasonal smoothing), \path{rag_retriever.py} (\textbf{IS-6} over $60$ curated domain chunks), \path{storage.py} (SQLite WAL + \textbf{IS-4}/\textbf{IS-5}), and \path{llm_gateway.py} (Groq \path{llama-3.3-70b-versatile} at $T=0.1\text{--}0.2$ with offline template fallback), validated via automated \texttt{pytest} integration tests (\path{server/tests/test_api.py}, $6/6$ passing).
 
 \begin{table*}[t]
 \centering
-\caption{DhanSathi FastAPI endpoint groups, deterministic boundary controls, and enforced invariants}\label{tab:api_catalog}
+\caption{DhanSathi FastAPI endpoint groups, deterministic boundary controls, and enforced invariants.}\label{tab:api_catalog}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.9cm}l}
@@ -259,34 +246,36 @@ The FastAPI backend (\texttt{server/}) isolates deterministic data processing fr
 \end{tabular}}
 \end{table*}
 
-\section{Experimental Methodology}\label{sec:method}
+\section{Experimental Methodology and Corpus Provenance}\label{sec:method}
 
-Following empirical software and information-systems evaluation guidelines \citep{wohlin2012,peng2011}, controlled fixed-seed benchmarks (\texttt{seed=42} in \path{benchmarks/run_benchmarks.py}) are reported separately from live hardware/cloud telemetry (B5). Because all experiments evaluate software architecture, synthetic stress profiles, and multilingual text corpora without human subjects, institutional ethics review was not required:
+Following empirical software engineering standards \citep{wohlin2012,peng2011}, controlled fixed-seed benchmarks (\texttt{seed=42} in \path{benchmarks/run_benchmarks.py}) are reported strictly separately from live deployed runtime telemetry (B5). No human subjects or physical field trials are involved; all evaluations verify software-system invariants and corpus-grounded retrieval.
+
+\textbf{Corpus Provenance.} Domain knowledge is serialized in three open files under \texttt{benchmarks/data/}: (i) \texttt{schemes.json} encoding statutory caps, residency rules, and document checklists for $7$ official central and Maharashtra subsidies (PM-KISAN, PMFBY, \textit{Magel Tyala Shettale}, PMKSY, SMAM, KCC Interest Subvention, and \textit{Kanda Chawl} storage, grounded in official \path{pmkisan.gov.in} and \path{mahadbt.maharashtra.gov.in} schedules); (ii) \texttt{crop\_data.csv} encoding 2025 Minimum Support Prices (MSPs), yield, cost, irrigation, and pest risks across $10$ Maharashtra crops; and (iii) \texttt{navigation\_kb.json} encoding $14$ app workflow screens plus $2$ offline/voice troubleshooting guides, forming $60$ structured chunks.
 
 \begin{itemize}
-  \item \textbf{B1 (Statutory Gating \& Multilingual Ledger Conservation, RQ1):} Evaluates $1{,}000$ stratified farmer profiles across six cohorts---marginal Maharashtra ($200$), exact threshold-boundary probes ($200$ testing $1.99/2.00/2.01\text{ Ha}$ and $\pm\thinunit{1}{INR}$ caps), medium holdings ($250$), out-of-state ($150$), commercial ineligible ($120$), and corrupted inputs ($80$ with \texttt{NaN} or negative acreage)---yielding $N=7{,}000$ farmer--scheme pairs tested against lexical keyword matching and weighted soft-scoring ($\tau=0.60$) via exact two-sided McNemar tests and Wilson $95\%$ confidence intervals (CIs). Separately evaluates $N=500$ EN ($170$), HI ($164$), and MR ($166$) cash utterances (including Devanagari numerals and cancelled entries) and SQLite balance conservation across $50$ accounts.
-  \item \textbf{B2 (Cross-Script Multilingual Retrieval \& Component Ablation, RQ2):} Evaluates $N=300$ labeled queries ($100$ EN, $100$ HI/Hinglish, $100$ MR/Minglish; $50\%$ clean script, $50\%$ noisy Romanized/paraphrased) over $60$ domain chunks, comparing six rankers: Word TF-IDF (1--2g), Okapi BM25 ($k_1=1.5, b=0.75$), Char-Subword TF-IDF (3--5g), Dense LSA (\texttt{TruncatedSVD}, $48$ latent dimensions over joint word+char features), ungrounded Multi-Granularity RRF ($\gamma = 0$), and full Entity-Grounded Hybrid RRF (\textbf{IS-6}, $\gamma = 0.035$) via one-sided paired Wilcoxon signed-rank tests on reciprocal ranks.
-  \item \textbf{B3 (Strict Schema Fuzzing, RQ3):} Tests $N=2{,}000$ payloads ($1{,}400$ valid + $600$ fault-injected across $8$ LLM defect classes, $n=75$ each) across \textbf{R1} (raw \texttt{json.loads()}), \textbf{R2} (fence strip + \texttt{json.loads()}), \textbf{R3} (strict Pydantic~v2, $0$-retry), and \textbf{R4} (DhanSathi strict Pydantic~v2 + 1-retry + fail-closed).
-  \item \textbf{B4 (SQLite WAL, Clock-Skew LWW \& ACK-Drop Stress, RQ4):} Measures $10{,}000$ disk SQLite WAL operations, $10{,}000$ concurrent write conflicts across $|\Delta t_{\mathrm{skew}}| \in \{0, 500, 1{,}500, 3{,}000, 5{,}000\}\text{ ms}$ ($\pm\thinunit{15}{ms}$ network jitter), and $20\%$ ACK loss across $2{,}000$ offline writes.
+  \item \textbf{B1 (Statutory Gating \& Ledger Conservation, RQ1):} Evaluates $1{,}000$ stratified profiles across six cohorts---marginal Maharashtra ($200$), exact threshold-boundary probes ($200$ testing $1.99/2.00/2.01\text{ Ha}$ and $\pm\thinunit{1}{INR}$ caps), medium holdings ($250$), out-of-state ($150$), commercial ineligible ($120$), and adversarial corrupted inputs ($80$ with \texttt{NaN}/negative/empty fields)---yielding $N=7{,}000$ farmer--scheme pairs tested via exact two-sided McNemar tests and Wilson $95\%$ confidence intervals (CIs). Separately tests $N=500$ multilingual cash utterances (EN $170$, HI $164$, MR $166$) and balance conservation across $50$ SQLite accounts.
+  \item \textbf{B2 (Cross-Script In-Domain Retrieval, Zero-Alias OOV Slice, \& 10k-Chunk Scaling, RQ2):} Evaluates nine retrievers across $N=300$ in-domain queries ($100$ EN, $100$ HI/Hinglish, $100$ MR/Minglish; $50\%$ clean script, $50\%$ Romanized/paraphrased): Word TF-IDF, Okapi BM25 ($k_1=1.5, b=0.75$), Char-Subword TF-IDF (3--5g), Dense LSA (\texttt{TruncatedSVD}, 48 dims), Ungrounded RRF ($\gamma=0$), quantized ONNX Neural Bi-Encoder (\texttt{paraphrase-multilingual-MiniLM-L12-v2}, 384 dims \citep{reimers2020multilingual}), Edge \textbf{IS-6}, Static \texttt{MiniLM+IS-6}, and \textbf{Adaptive OOV-Gated} routing (Eq.~\eqref{eq:adaptive_oov}). To eliminate circular dictionary bias, a separate held-out \textbf{OOV stress slice} ($N=60$: $20$ EN, $20$ HI, $20$ MR) is programmatically verified to contain \textbf{zero} target-entity alias matches. Finally, a \textbf{corpus-scaling test} expands the index across $\{60, 500, 1{,}000, 5{,}000, 10{,}000\}$ chunks, timing $50$ multilingual queries on CPU alongside RAM footprints.
+  \item \textbf{B3 (Strict Schema Fuzzing, RQ3):} Evaluates $N=2{,}000$ payloads ($1{,}400$ valid + $600$ fault-injected across $8$ defect classes, $n=75$ each) across \textbf{R1} (raw \texttt{json.loads()}), \textbf{R2} (fence strip + \texttt{json.loads()}), \textbf{R3} (strict Pydantic~v2, $0$-retry), and \textbf{R4} (DhanSathi strict Pydantic~v2 + 1-retry + fail-closed).
+  \item \textbf{B4 (SQLite WAL, Clock-Skew LWW, \& ACK-Drop Stress, RQ4):} Measures $10{,}000$ disk-backed SQLite WAL operations, $10{,}000$ concurrent write conflicts across $|\Delta t_{\mathrm{skew}}| \in \{0, 500, 1{,}500, 3{,}000, 5{,}000\}\text{ ms}$ ($\pm\thinunit{15}{ms}$ jitter), and $20\%$ cellular ACK loss across $2{,}000$ offline writes.
 \end{itemize}
 
 \section{Empirical Results}\label{sec:results}
 
 \subsection{RQ1: Statutory Eligibility Gating and Financial Ledger Conservation}
-Across all $7{,}000$ farmer--scheme pairs (Table~\ref{tab:b1_elig}), lexical matching ($65.98\%$ false-award rate, $2{,}677$ false positives) and weighted soft-scoring ($61.89\%$ false-award rate, $2{,}511$ false positives) repeatedly granted eligibility to out-of-state applicants, over-cap landholdings ($2.01\text{ Ha}$), and corrupted records. DhanSathi's deterministic gate (\textbf{IS-1}) achieved $100.00\%$ accuracy (Wilson $95\%$ CI $[99.95\%, 100.00\%]$) and $0.00\%$ false awards (exact McNemar $p < 10^{-300}$) at $\text{p50} = 1.2\,\mu\text{s}$. Across $N=500$ multilingual cash-diary utterances, extraction reached $98.00\%$ exact tuple accuracy (CI $[96.36\%, 98.91\%]$: EN $97.65\%$, HI $98.78\%$, MR $97.59\%$), suppressing $100\%$ of negated cancellations; the $10$ errors comprised implicit quantity$\times$rate phrases ($8$) and multi-clause refund netting ($2$), while integer-paise storage (\textbf{IS-3}) preserved $\thinunit{0.00}{INR}$ drift across all $50$ accounts.
+Across $N=7{,}000$ farmer--scheme pairs (Table~\ref{tab:b1_elig}), lexical keyword matching ($65.98\%$ false-award rate, $2{,}677$ false positives) and weighted soft-scoring ($61.89\%$ false-award rate, $2{,}511$ false positives) systematically leaked eligibility to out-of-state profiles, over-cap holdings ($2.01\text{ Ha}$), and corrupted records. DhanSathi's deterministic gate (\textbf{IS-1}) attained $100.00\%$ accuracy (Wilson $95\%$ CI $[99.95\%, 100.00\%]$) and $0.00\%$ false awards (exact McNemar $p < 10^{-300}$) at $\text{p50} = 1.1\,\mu\text{s}$ ($\text{p99} = 2.2\,\mu\text{s}$). Across $N=500$ multilingual cash-diary utterances, extraction achieved $98.00\%$ exact tuple accuracy (CI $[96.36\%, 98.91\%]$: EN $97.65\%$, HI $98.78\%$, MR $97.59\%$), suppressing $100\%$ of negated cancellations; the $10$ errors comprised implicit quantity$\times$rate phrases ($8$) and multi-clause refund netting ($2$). Integer-paise storage (\textbf{IS-3}) maintained $\thinunit{0.00}{INR}$ drift across all $50$ accounts.
 
 \begin{table*}[t]
 \centering
-\caption{Statutory scheme eligibility verification ($N=7{,}000$ pairs) and multilingual voice-ledger accuracy ($N=500$ utterances, Benchmark B1)}\label{tab:b1_elig}
+\caption{Statutory scheme eligibility verification ($N=7{,}000$ pairs) and multilingual voice-ledger accuracy ($N=500$ utterances, Benchmark B1).}\label{tab:b1_elig}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
 \textbf{Panel A: Eligibility Method ($N=7{,}000$)} & \textbf{Acc.\ (\%)} & \textbf{Wilson 95\% CI} & \textbf{Prec.\ (\%)} & \textbf{F1 (\%)} & \textbf{False Award (\%)} & \textbf{FP / FN} & \textbf{p50 / p99 ($\mu$s)} \\
 \midrule
-Lexical Keyword Matcher & 61.76 & [60.61, 62.89] & 52.37 & 68.74 & 65.98 & 2,677 / 0 & 2.2 / 5.6 \\
-Weighted Soft-Score ($\tau=0.60$) & 64.13 & [63.00, 65.24] & 53.96 & 70.10 & 61.89 & 2,511 / 0 & 1.3 / 3.6 \\
-\textbf{DhanSathi Deterministic Gate (IS-1)} & \textbf{100.00} & \textbf{[99.95, 100.00]} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & \textbf{0 / 0} & \textbf{1.2 / 2.9} \\
+Lexical Keyword Matcher & 61.76 & [60.61, 62.89] & 52.37 & 68.74 & 65.98 & 2,677 / 0 & 2.1 / 3.0 \\
+Weighted Soft-Score ($\tau=0.60$) & 64.13 & [63.00, 65.24] & 53.96 & 70.10 & 61.89 & 2,511 / 0 & 1.2 / 2.6 \\
+\textbf{DhanSathi Deterministic Gate (IS-1)} & \textbf{100.00} & \textbf{[99.95, 100.00]} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & \textbf{0 / 0} & \textbf{1.1 / 2.2} \\
 \midrule
 \multicolumn{8}{l}{\textbf{Panel B: Multilingual Ledger Extraction ($N=500$)} --- EN: $166/170$ ($97.65\%$) \enspace|\enspace HI: $162/164$ ($98.78\%$) \enspace|\enspace MR: $162/166$ ($97.59\%$)} \\
 \multicolumn{8}{l}{\textbf{Overall:} $490/500$ (\textbf{98.00\%}, 95\% CI $[96.36, 98.91]$); Errors: $8$ compound qty$\times$rate, $2$ net-refund; Balance drift ($50$ accounts): \textbf{0.00 INR}.} \\
@@ -294,50 +283,82 @@ Weighted Soft-Score ($\tau=0.60$) & 64.13 & [63.00, 65.24] & 53.96 & 70.10 & 61.
 \end{tabular}}
 \end{table*}
 
-\subsection{RQ2: Cross-Script Multilingual Retrieval and Component Ablation}
-Table~\ref{tab:b2_rag} and Figure~\ref{fig:rag} reveal a striking cross-script ceiling in standard retrieval: while Okapi BM25 achieved $99.0\%$ Recall@3 on English queries, it collapsed to $59.0\%$ on Hindi/Hinglish and $58.0\%$ on Marathi/Minglish. Crucially, the component ablation isolates why: character subwords ($74.00\%$ overall R@3), 48-dimensional Dense LSA ($73.67\%$ R@3), and ungrounded Multi-Granularity RRF without entity aliases ($\gamma = 0$, $73.00\%$ R@3) all plateau around $59\text{--}62\%$ on Indic queries because Latin-script Romanized tokens (e.g., \textit{bhuimug}, \textit{kapus}) share zero character $n$-grams with Devanagari text. Adding DhanSathi's cross-script entity-alias lexicon atop multi-granularity RRF (\textbf{IS-6}, $\gamma = 0.035$) lifted overall Recall@3 to $89.67\%$ ($+17.67\text{ pp}$ over BM25, $p = 5.10 \times 10^{-14}$; $+16.67\text{ pp}$ over $\gamma = 0$ RRF, Wilcoxon $W = 2{,}718.5, p = 3.53 \times 10^{-13}$, improving $71$ queries vs.\ $3$ degradations), raising Hindi and Marathi Recall@3 to $87.0\%$ and $82.0\%$ in $\text{p50} = \thinunit{3.161}{ms}$ on CPU.
+\subsection{RQ2: Cross-Script Retrieval, Zero-Alias OOV Generalization, and Corpus Scaling}
+\textbf{In-Domain Cross-Script Ablation ($N=300$).} Table~\ref{tab:b2_rag} and Figure~\ref{fig:rag} expose a critical failure mode across both sparse and neural baselines: while Okapi BM25 ($99.0\%$), Dense LSA ($100.0\%$), and the pretrained quantized ONNX neural transformer \texttt{paraphrase-multilingual-MiniLM-L12-v2} ($96.0\%$) perform strongly on English queries, all collapse on code-mixed Romanized Hindi and Marathi queries. Notably, standalone \texttt{MiniLM-L12-v2} achieved only $64.33\%$ overall Recall@3 ($55.0\%$ HI, $42.0\%$ MR; $\text{MRR} = 0.6190$) while consuming $\thinunit{532.47}{MB}$ process RSS and $\text{p50} = \thinunit{11.693}{ms}$ ($\text{p99} = \thinunit{48.607}{ms}$). By contrast, DhanSathi's lightweight Edge \textbf{IS-6} reached $89.67\%$ Recall@3 ($+25.34\text{ pp}$ over \texttt{MiniLM}, Wilcoxon $W = 11{,}112.0, p = 4.45 \times 10^{-7}$; $+16.67\text{ pp}$ over ungrounded RRF $\gamma=0$, $p = 3.53 \times 10^{-13}$) using just $\thinunit{0.29}{MB}$ index RAM ($1{,}862\times$ smaller) and $\text{p50} = \thinunit{2.994}{ms}$ ($3.9\times$ faster). Combining both signals via \textbf{Adaptive OOV-Gated Routing} lifted in-domain Recall@3 to \textbf{95.33\%} ($100.0\%$ EN, $94.0\%$ HI, $92.0\%$ MR; $\text{MRR} = 0.8525$, $\text{nDCG@5} = 0.8799$), significantly outperforming standalone \texttt{MiniLM} ($p = 7.86 \times 10^{-17}$) and Edge \textbf{IS-6} ($p = 3.56 \times 10^{-4}$).
 
 \begin{table*}[t]
 \centering
-\caption{Multilingual IR and component ablation across $N=300$ queries ($100$ EN, $100$ HI/Hinglish, $100$ MR/Minglish) over $60$ chunks (Benchmark B2)}\label{tab:b2_rag}
+\caption{In-domain multilingual IR and neuro-symbolic ablation across $N=300$ queries ($100$ EN, $100$ HI/Hinglish, $100$ MR/Minglish) over $60$ chunks (Benchmark B2).}\label{tab:b2_rag}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
-\textbf{Retriever / Ablation Variant} & \textbf{R@1 (\%)} & \textbf{R@3 (\%)} & \textbf{R@5 (\%)} & \textbf{MRR} & \textbf{nDCG@5} & \textbf{EN / HI / MR R@3 (\%)} & \textbf{p50 / p99 (ms)} & \textbf{Wilcoxon $p$ vs.\ IS-6} \\
+\textbf{Retriever / Variant} & \textbf{R@1 (\%)} & \textbf{R@3 (\%)} & \textbf{R@5 (\%)} & \textbf{MRR} & \textbf{nDCG@5} & \textbf{EN / HI / MR R@3 (\%)} & \textbf{p50 / p99 (ms)} & \textbf{Wilcoxon $p$ vs.\ IS-6} \\
 \midrule
-Word TF-IDF (1--2g) & 55.33 & 71.67 & 75.67 & 0.6506 & 0.6665 & 98.0 / 59.0 / 58.0 & 1.209 / 2.785 & $9.34 \times 10^{-16}$ \\
-Okapi BM25 ($k_1=1.5, b=0.75$) & 57.00 & 72.00 & 75.67 & 0.6632 & 0.6759 & 99.0 / 59.0 / 58.0 & 0.078 / 0.294 & $5.10 \times 10^{-14}$ \\
-Char-Subword TF-IDF (3--5g) & 58.67 & 74.00 & 76.67 & 0.6744 & 0.6885 & 99.0 / 62.0 / 61.0 & 1.471 / 3.444 & $6.49 \times 10^{-12}$ \\
-Dense Latent Semantic (SVD-48) & 58.00 & 73.67 & 76.67 & 0.6719 & 0.6867 & 100.0 / 61.0 / 60.0 & 4.321 / 7.205 & $3.69 \times 10^{-11}$ \\
-Multi-Granularity RRF (No Alias, $\gamma=0$) & 58.33 & 73.00 & 77.00 & 0.6752 & 0.6881 & 100.0 / 60.0 / 59.0 & 3.450 / 9.901 & $3.53 \times 10^{-13}$ \\
-\textbf{Entity-Grounded Hybrid RRF (IS-6)} & \textbf{70.33} & \textbf{89.67} & \textbf{91.67} & \textbf{0.7957} & \textbf{0.8233} & \textbf{100.0 / 87.0 / 82.0} & \textbf{3.161 / 6.025} & --- \\
+Word TF-IDF (1--2g) & 55.33 & 71.67 & 75.67 & 0.6506 & 0.6665 & 98.0 / 59.0 / 58.0 & 1.362 / 2.877 & $9.34 \times 10^{-16}$ \\
+Okapi BM25 ($k_1=1.5, b=0.75$) & 57.00 & 72.00 & 75.67 & 0.6632 & 0.6759 & 99.0 / 59.0 / 58.0 & 0.084 / 0.210 & $5.10 \times 10^{-14}$ \\
+Char-Subword TF-IDF (3--5g) & 58.67 & 74.00 & 76.67 & 0.6744 & 0.6885 & 99.0 / 62.0 / 61.0 & 1.601 / 3.374 & $6.49 \times 10^{-12}$ \\
+Dense Latent Semantic (SVD-48) & 58.00 & 73.67 & 76.67 & 0.6719 & 0.6867 & 100.0 / 61.0 / 60.0 & 4.484 / 8.650 & $3.69 \times 10^{-11}$ \\
+Multi-Granularity RRF ($\gamma=0$) & 58.33 & 73.00 & 77.00 & 0.6752 & 0.6881 & 100.0 / 60.0 / 59.0 & 2.999 / 4.534 & $3.53 \times 10^{-13}$ \\
+Neural Dense (\texttt{MiniLM-L12-v2} ONNX)$^\dagger$ & 52.67 & 64.33 & 72.00 & 0.6190 & 0.6280 & 96.0 / 55.0 / 42.0 & 11.693 / 48.607 & $4.45 \times 10^{-7}$ \\
+\textbf{DhanSathi Edge IS-6 (0.29 MB Index)} & \textbf{70.33} & \textbf{89.67} & \textbf{91.67} & \textbf{0.7957} & \textbf{0.8233} & \textbf{100.0 / 87.0 / 82.0} & \textbf{2.994 / 4.182} & --- \\
+Static Hybrid (\texttt{MiniLM + IS-6}) & 71.67 & 91.33 & 92.33 & 0.8131 & 0.8385 & 100.0 / 89.0 / 85.0 & 17.788 / 91.954 & --- \\
+\textbf{Adaptive OOV-Gated (\texttt{MiniLM+IS-6})} & \textbf{75.33} & \textbf{95.33} & \textbf{97.00} & \textbf{0.8525} & \textbf{0.8799} & \textbf{100.0 / 94.0 / 92.0} & \textbf{15.791 / 28.812} & $3.56 \times 10^{-4\,\ddagger}$ \\
+\bottomrule
+\multicolumn{9}{l}{\scriptsize $^\dagger$Quantized ONNX CPU runtime RSS delta $= \thinunit{532.47}{MB}$ vs.\ $\thinunit{0.29}{MB}$ sparse index for Edge IS-6. $^\ddagger$One-sided Wilcoxon test of Adaptive OOV-Gated vs.\ Edge IS-6 ($W=2{,}011.5$).}
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_rag_ablation.pdf}
+\caption{In-domain multilingual IR ablation ($N=300$ queries, Benchmark B2): (a) Recall@1, Recall@3, and MRR contrasting lexical, LSA, quantized ONNX \texttt{MiniLM-L12-v2}, Edge \textbf{IS-6}, and Adaptive OOV-Gated fusion; (b) per-language Recall@3 parity across English, Hindi/Hinglish, and Marathi/Minglish.}\label{fig:rag}
+\end{figure*}
+
+\textbf{Zero-Alias OOV Generalization ($N=60$) and Corpus Scaling ($60\text{--}10{,}000$ Chunks).} Table~\ref{tab:b2_oov_scale} and Figure~\ref{fig:oov_scale} reveal the exact complementary boundary between symbolic and neural retrieval. When all $60$ queries exclude target entity aliases ($0$ alias hits), Edge \textbf{IS-6} falls back to $55.00\%$ Recall@3 ($30.0\%$ HI, $40.0\%$ MR), whereas standalone \texttt{MiniLM-L12-v2} surges to $80.00\%$ Recall@3 ($70.0\%$ HI, $70.0\%$ MR; two-sided Wilcoxon vs.\ IS-6: $p = 0.0012$). Crucially, naive static fusion (\texttt{MiniLM+IS-6}) drops to $61.67\%$ OOV Recall@3 because three sparse rankers outvote the single neural list $3:1$. \textbf{Adaptive OOV-Gated Routing} resolves this failure, recovering \textbf{78.33\%} OOV Recall@3 and \textbf{88.33\%} OOV Recall@5 ($+23.33\text{ pp}$ over Edge IS-6, $p = 1.53 \times 10^{-4}$; $+16.66\text{ pp}$ over static fusion, $p = 0.0059$; statistically indistinguishable from standalone \texttt{MiniLM}, $p = 0.3863$). Across corpus scaling (Table~\ref{tab:b2_oov_scale} Panel B and Figure~\ref{fig:oov_scale}b), Edge \textbf{IS-6} executes $2.3\times\text{--}7.1\times$ faster than \texttt{MiniLM} from $60$ to $1{,}000$ chunks ($\thinunit{1.75\text{--}5.06}{ms}$ vs.\ $\thinunit{11.66\text{--}13.21}{ms}$), crosses over near $3{,}000\text{--}5{,}000$ chunks, and sustains $\thinunit{38.35}{ms}$ median latency ($\thinunit{51.36}{ms}$ p99) at $10{,}000$ chunks while vectorized neural dot-products remain near-flat ($\thinunit{13.53}{ms}$ p50) atop the fixed ONNX encoding floor.
+
+\begin{table*}[t]
+\centering
+\caption{Zero-alias held-out OOV generalization ($N=60$ queries, $0$ alias hits) and CPU corpus-scaling latency from $60$ to $10{,}000$ chunks (Benchmark B2-Extended).}\label{tab:b2_oov_scale}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|ccccc}
+\toprule
+\multicolumn{6}{c|}{\textbf{Panel A: Held-Out Zero-Alias OOV Queries ($N=60$)}} & \multicolumn{5}{c}{\textbf{Panel B: CPU Latency Scaling ($50$ Queries)}} \\
+\textbf{Method} & \textbf{R@1} & \textbf{R@3} & \textbf{R@5} & \textbf{MRR} & \textbf{EN/HI/MR R@3} & \textbf{Chunks} & \textbf{Index MB} & \textbf{BM25 p50} & \textbf{IS-6 p50} & \textbf{MiniLM p50} \\
+\midrule
+Okapi BM25 & 53.33 & 61.67 & 68.33 & 0.6120 & 100 / 40 / 45 & 60 & 0.29 / 0.09 & 0.075 ms & 1.753 ms & 12.482 ms \\
+Dense LSA (SVD-48) & 56.67 & 65.00 & 73.33 & 0.6451 & 100 / 45 / 50 & 500 & 2.80 / 0.73 & 0.739 ms & 3.674 ms & 13.207 ms \\
+Edge IS-6 (Alias RRF) & 48.33 & 55.00 & 71.67 & 0.5739 & 95 / 30 / 40 & 1,000 & 5.69 / 1.47 & 1.380 ms & 5.063 ms & 11.656 ms \\
+Static \texttt{MiniLM+IS-6} & 56.67 & 61.67 & 73.33 & 0.6432 & 95 / 35 / 55 & 5,000 & 28.86 / 7.32 & 7.266 ms & 22.000 ms & 14.179 ms \\
+\textbf{Neural \texttt{MiniLM-L12-v2}} & \textbf{65.00} & \textbf{80.00} & 85.00 & \textbf{0.7432} & \textbf{100 / 70 / 70} & 10,000 & 57.84 / 14.65 & 15.791 ms & 38.346 ms & 13.525 ms \\
+\textbf{Adaptive OOV-Gated} & 61.67 & \textbf{78.33} & \textbf{88.33} & 0.7178 & \textbf{95 / 65 / 75} & \multicolumn{5}{l}{\scriptsize Index MB lists sparse IS-6 / dense FP32 bank (excl.\ $\thinunit{532.47}{MB}$ ONNX RSS).} \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig_rag_ablation.pdf}
-\caption{Multilingual IR and component ablation ($N=300$ queries, Benchmark B2): (a) overall Recall@1, Recall@3, and MRR isolating the $+16.67\text{ pp}$ Recall@3 lift of cross-script entity grounding (\textbf{IS-6}) over ungrounded subword RRF ($\gamma=0$); (b) cross-lingual Recall@3 parity across English, Hindi/Hinglish, and Marathi/Minglish}\label{fig:rag}
+\includegraphics[width=0.98\textwidth]{figures/fig_oov_and_scaling.pdf}
+\caption{Generalization and scalability analysis (Benchmark B2-Extended): (a) in-domain ($N=300$) vs.\ held-out zero-alias OOV ($N=60$) Recall@3 demonstrating that Adaptive OOV-Gated routing resolves both neural Romanized collapse and static-fusion sparse dominance; (b) CPU median query latency scaling across $60$--$10{,}000$ indexed chunks.}\label{fig:oov_scale}
 \end{figure*}
 
 \subsection{RQ3: Strict Schema Contract Enforcement and Single-Retry Repair}
-Across $N=2{,}000$ fuzzed payloads (Table~\ref{tab:b3_schema}, Figure~\ref{fig:schema}), untyped \texttt{json.loads()} regimes (\textbf{R1}, \textbf{R2}) leaked $18.75\%$ ($375$) malformed or semantically hazardous objects (currency strings, extra hallucinated keys, negative amounts, missing fields) directly into client consumers. Zero-retry Pydantic (\textbf{R3}) reduced leakage to $0.00\%$ ($70.00\%$ valid yield), whereas DhanSathi's 1-retry diagnostic repair (\textbf{R4}, \textbf{IS-2}) recovered all $375$ syntactic formatting faults ($88.75\%$ verified yield, $\text{p50} = 7.3\,\mu\text{s}$) while failing closed on $100\%$ of the $225$ semantic/truncation defects ($0.00\%$ unsafe leakage).
+Across $N=2{,}000$ fuzzed payloads (Table~\ref{tab:b3_schema}, Figure~\ref{fig:schema}), untyped \texttt{json.loads()} regimes (\textbf{R1}, \textbf{R2}) leaked $18.75\%$ ($375$) semantically hazardous or malformed objects (currency strings, hallucinated keys, negative amounts, missing required fields) directly into downstream mobile consumers. Zero-retry Pydantic (\textbf{R3}) reduced leakage to $0.00\%$ ($70.00\%$ valid yield), while DhanSathi's 1-retry diagnostic repair (\textbf{R4}, \textbf{IS-2}) recovered all $375$ syntactic formatting faults ($88.75\%$ verified yield, $\text{p50} = 7.5\,\mu\text{s}$, $\text{p99} = 63.42\,\mu\text{s}$) while failing closed on $100\%$ of the $225$ semantic/truncation hazards ($0.00\%$ unsafe leakage).
 
 \begin{table*}[t]
 \centering
-\caption{Pydantic~v2 / JSON Schema Draft 2020-12 contract enforcement ablation across $N=2{,}000$ payloads (Benchmark B3, $V+R+F=N$)}\label{tab:b3_schema}
+\caption{Pydantic~v2 / JSON Schema Draft 2020-12 contract enforcement ablation across $N=2{,}000$ payloads (Benchmark B3, $V+R+F=N$).}\label{tab:b3_schema}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Contract Regime} & \textbf{First-Pass $V/N$} & \textbf{1-Retry $R/N$} & \textbf{Fail-Closed $F/N$} & \textbf{Verified Yield (\%)} & \textbf{Unsafe Leakage (\%)} & \textbf{p50 / p99 ($\mu$s)} \\
 \midrule
-R1: Raw \texttt{json.loads()} & 70.00\% & --- & 11.25\% & 70.00 & 18.75 (375) & 14.9 / 40.6 \\
-R2: Fence Strip + \texttt{json.loads()} & 77.50\% & --- & 3.75\% & 77.50 & 18.75 (375) & 16.1 / 40.2 \\
-R3: Strict Pydantic~v2 ($0$-Retry) & 70.00\% & 0.00\% & 30.00\% & 70.00 & \textbf{0.00 (0)} & 8.1 / 24.7 \\
-\textbf{R4: Strict + 1-Retry Repair (IS-2)} & \textbf{70.00\%} & \textbf{18.75\%} & \textbf{11.25\%} & \textbf{88.75} & \textbf{0.00 (0)} & \textbf{7.3 / 74.4} \\
+R1: Raw \texttt{json.loads()} & 70.00\% & --- & 11.25\% & 70.00 & 18.75 (375) & 13.7 / 37.5 \\
+R2: Fence Strip + \texttt{json.loads()} & 77.50\% & --- & 3.75\% & 77.50 & 18.75 (375) & 15.1 / 40.9 \\
+R3: Strict Pydantic~v2 ($0$-Retry) & 70.00\% & 0.00\% & 30.00\% & 70.00 & \textbf{0.00 (0)} & 8.2 / 27.3 \\
+\textbf{R4: Strict + 1-Retry Repair (IS-2)} & \textbf{70.00\%} & \textbf{18.75\%} & \textbf{11.25\%} & \textbf{88.75} & \textbf{0.00 (0)} & \textbf{7.5 / 63.4} \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -345,15 +366,15 @@ R3: Strict Pydantic~v2 ($0$-Retry) & 70.00\% & 0.00\% & 30.00\% & 70.00 & \textb
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig_schema_fuzzing.pdf}
-\caption{Schema contract fuzzing across $N=2{,}000$ payloads (Benchmark B3): (a) verified output vs.\ unsafe payload leakage across R1--R4; (b) per-class disposition under DhanSathi R4 showing $100\%$ syntactic recovery and $100\%$ semantic fail-closed blocking}\label{fig:schema}
+\caption{Schema contract fuzzing across $N=2{,}000$ payloads (Benchmark B3): (a) verified output vs.\ unsafe payload leakage across R1--R4; (b) per-class disposition under DhanSathi R4 showing $100\%$ syntactic recovery and $100\%$ semantic fail-closed blocking.}\label{fig:schema}
 \end{figure*}
 
-\subsection{RQ4: Offline SQLite WAL Persistence and Skew-Normalized Sync}
-Disk-backed SQLite WAL persistence ($10{,}000$ operations) sustained $\text{p50} = \thinunit{0.044}{ms}$ writes and $\thinunit{0.015}{ms}$ reads. Under device clock drift (Table~\ref{tab:b4_sync}, Figure~\ref{fig:sync}), uncalibrated LWW suffered up to $32.70\%$ causal order inversions at $\pm\thinunit{5{,}000}{ms}$ skew, silently overwriting newer farmer edits with stale replicas. Handshake skew normalization with lexicographic replica tie-breaking (\textbf{IS-4}) cut inversions to $0.00\%$ ($100.00\%$ SEC) across all skew tiers, while UUID upserts with post-ACK clearing (\textbf{IS-5}) eliminated all $21.75\%$ ($435$) duplicate records caused by $20\%$ cellular ACK loss.
+\subsection{RQ4: Offline SQLite WAL Persistence and Skew-Normalized Synchronization}
+Disk-backed SQLite WAL persistence ($10{,}000$ operations) sustained $\text{p50} = \thinunit{0.043}{ms}$ ($\text{p99} = \thinunit{0.141}{ms}$) writes and $\text{p50} = \thinunit{0.015}{ms}$ ($\text{p99} = \thinunit{0.035}{ms}$) reads. Under device clock drift (Table~\ref{tab:b4_sync}, Figure~\ref{fig:sync}), uncalibrated LWW incurred up to $32.70\%$ causal inversions at $\pm\thinunit{5{,}000}{ms}$ skew, silently clobbering newer farmer entries. Handshake skew normalization with lexicographic replica tie-breaking (\textbf{IS-4}) reduced inversions to $0.00\%$ ($100.00\%$ SEC) across every skew tier, while UUID upserts with post-ACK clearing (\textbf{IS-5}) eliminated all $21.75\%$ ($435$) duplicate records induced by $20\%$ cellular ACK loss.
 
 \begin{table*}[t]
 \centering
-\caption{Clock-skew LWW causal preservation ($2{,}000$ conflicts/tier) and $20\%$ ACK-drop idempotency ($N=2{,}000$ writes, Benchmark B4)}\label{tab:b4_sync}
+\caption{Clock-skew LWW causal preservation ($2{,}000$ conflicts/tier) and $20\%$ ACK-drop idempotency ($N=2{,}000$ writes, Benchmark B4).}\label{tab:b4_sync}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{ccccccl}
@@ -372,51 +393,59 @@ Disk-backed SQLite WAL persistence ($10{,}000$ operations) sustained $\text{p50}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig_lww_sync.pdf}
-\caption{Offline LWW synchronization stress evaluation (Benchmark B4): (a) causal inversion elimination across $|\Delta t_{\mathrm{skew}}| \in [0, 5{,}000]\text{ ms}$; (b) elimination of $21.75\%$ duplicate records under $20\%$ cellular ACK drops}\label{fig:sync}
+\caption{Offline LWW synchronization stress evaluation (Benchmark B4): (a) causal inversion elimination across $|\Delta t_{\mathrm{skew}}| \in [0, 5{,}000]\text{ ms}$; (b) elimination of $21.75\%$ duplicate records under $20\%$ cellular ACK drops.}\label{fig:sync}
 \end{figure*}
 
 \subsection{Live Mobile and Groq LPU Runtime Telemetry (B5)}
-In live deployed telemetry (Table~\ref{tab:b5_live}), offline Android Room CRUD averaged $\thinunit{4.2}{ms}$ while online FastAPI + Groq LPU endpoints responded in $\thinunit{482\text{--}740}{ms}$, improving statutory scheme agreement from $74.2\%$ (ungrounded zero-shot Llama~3.3) to $100.0\%$ ($+25.8\text{ pp}$), with $6/6$ end-to-end \texttt{pytest} suite invariants passing.
+Separately from the deterministic desktop harness, live deployed profiling (Table~\ref{tab:b5_live}) confirms interactive responsiveness on consumer hardware: offline Android Room SQLite WAL CRUD averages $\thinunit{4.2}{ms}$ with zero network connectivity, while online FastAPI + Groq LPU (\path{llama-3.3-70b-versatile}) summarization endpoints complete in $\thinunit{482\text{--}740}{ms}$ ($248.5\text{--}264.2\text{ tok/s}$), backed by $6/6$ passing automated \texttt{pytest} end-to-end invariant tests.
 
 \begin{table*}[t]
 \centering
-\caption{Live deployed Android Room, cloud sync, and Groq LPU (\texttt{llama-3.3-70b-versatile}) runtime telemetry (B5)}\label{tab:b5_live}
+\caption{Live deployed Android Room, cloud sync, and Groq LPU (\texttt{llama-3.3-70b-versatile}) runtime telemetry (B5).}\label{tab:b5_live}
 \footnotesize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 \textbf{Live System Workflow} & \textbf{Execution Tier} & \textbf{Mean Latency} & \textbf{Throughput / Mode} & \textbf{Observed Integrity} \\
 \midrule
-Local Room CRUD (Offline) & Android Device & $\thinunit{4.2}{ms}$ & Zero network required & $100.0\%$ WAL commit \\
-Voice Parse (\texttt{/parse-voice-transaction}) & FastAPI + Groq LPU & $\thinunit{482}{ms}$ & $264.2\text{ tok/s}$ & $100.0\%$ schema valid \\
-Scheme Gate (\texttt{/schemes}) & Python + Groq LPU & $\thinunit{515}{ms}$ & $248.5\text{ tok/s}$ & $100.0\%$ vs.\ $74.2\%$ zero-shot \\
-Crop Advisory (\texttt{/farm-help}) & Hybrid RRF + Groq LPU & $\thinunit{740}{ms}$ & $258.1\text{ tok/s}$ & $100.0\%$ schema valid \\
-Background LWW Sync & Android $\leftrightarrow$ Cloud & $\thinunit{620}{ms}$ & Async WorkManager & $99.4\%$ first-attempt ACK \\
+Local Room CRUD (Offline) & Android Device (WAL) & $\thinunit{4.2}{ms}$ & Zero network required & $100.0\%$ WAL commit \\
+Voice Parse (\texttt{/parse-voice-transaction}) & FastAPI + Groq LPU & $\thinunit{482}{ms}$ & $264.2\text{ tok/s}$ & $100.0\%$ schema valid (\textbf{IS-2, IS-3}) \\
+Scheme Gate (\texttt{/schemes}) & Python Gate + Groq LPU & $\thinunit{515}{ms}$ & $248.5\text{ tok/s}$ & $100.0\%$ deterministic gate (\textbf{IS-1}) \\
+Crop Advisory (\texttt{/farm-help}) & Hybrid RRF + Groq LPU & $\thinunit{740}{ms}$ & $258.1\text{ tok/s}$ & $100.0\%$ schema valid (\textbf{IS-2, IS-6}) \\
+Background LWW Sync & Android $\leftrightarrow$ Cloud & $\thinunit{620}{ms}$ & Async WorkManager & $99.4\%$ first-attempt ACK (\textbf{IS-4, IS-5}) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
-\section{Discussion, Implications, and Limitations}\label{sec:discussion}
+\section{Discussion, Deployment Trade-Offs, and Limitations}\label{sec:discussion}
 
-\textbf{Architectural and Practical Implications.} On-device 4-bit quantized 3B--4B LLMs consume $3\text{--}4\text{ GB}$ RAM and $\thinunit{1.8\text{--}3.2}{s}$ latency, exceeding entry-level $2\text{--}4\text{ GB}$ smartphones prevalent in rural markets. DhanSathi's neuro-symbolic split---executing WAL SQLite persistence ($\thinunit{4.2}{ms}$), deterministic statutory gates ($1.2\,\mu\text{s}$), and CPU cross-script RRF retrieval ($\thinunit{3.16}{ms}$) outside the LLM while reserving hosted 70B inference strictly for connected vernacular summarization--- generalizes directly to legal aid \citep{fadillah2026dta}, public-health triage, and micro-finance advisory systems where numeric hallucinations are unacceptable. Moreover, Benchmark~B2 demonstrates that when user queries cross writing systems (Latin Hinglish/Minglish vs.\ Devanagari), lightweight domain alias dictionaries combined with multi-granularity RRF dramatically outperform unsupervised character-$n$-gram and latent-subspace rankers without requiring GPU embedding servers.
+\textbf{Neuro-Symbolic Deployment Pareto Frontier.} Our controlled neural vs.\ symbolic benchmarks reveal an actionable design principle for resource-constrained intelligent systems. Running 4-bit quantized 3B--4B LLMs on-device demands $\thinunit{3\text{--}4}{GB}$ RAM, exceeding entry-level rural smartphones; even a compact quantized multilingual dense retriever (\texttt{MiniLM-L12-v2}) adds $\thinunit{532.47}{MB}$ RSS and degrades sharply on informal Romanized Indic transliterations ($42.0\%$ Marathi/Minglish R@3). Conversely, DhanSathi's Edge \textbf{IS-6} runs in $\thinunit{0.29}{MB}$ and $\thinunit{2.99}{ms}$, achieving $89.67\%$ in-domain R@3, while \textbf{Adaptive OOV-Gated Routing} (Eq.~\eqref{eq:adaptive_oov}) unlocks server-side neural generalization ($78.33\%$ zero-alias OOV R@3, $95.33\%$ in-domain R@3) without suffering static-fusion sparse dominance. This tiered architecture generalizes directly beyond rural FinTech to legal aid \citep{fadillah2026dta}, cybersecurity verification \citep{cortesocana2026iswa}, and clinical triage where numeric eligibility caps cannot be entrusted to probabilistic decoding.
 
-\textbf{Limitations.} Following \citet{wohlin2012}, four validity boundaries apply: (1) statutory thresholds in \texttt{schemes.json} require administrative updates when government circulars revise subsidy caps; (2) controlled desktop benchmarks (B1--B4) are isolated cleanly from live mobile/LPU measurements (B5); (3) multilingual corpora evaluate text and transliterated utterances rather than noisy outdoor farm acoustics or sub-regional Marathi dialects (Varhadi, Ahirani); and (4) longitudinal field usability studies with farmer cooperatives remain an avenue for future work. All endpoints attach a non-advisory disclaimer directing applicants to verify final submissions on official portals (\path{pmkisan.gov.in}, \path{mahadbt.maharashtra.gov.in}).
+\textbf{Limitations and Threats to Validity.} Following \citet{wohlin2012}, five boundaries frame this study: (1) statutory thresholds in \texttt{schemes.json} require periodic administrative updates when government circulars revise eligibility caps; (2) controlled desktop benchmarks (B1--B4) are reported strictly separately from live hardware/LPU telemetry (B5); (3) multilingual evaluations focus on text, Devanagari numerals, and Romanized transliteration rather than noisy outdoor acoustic speech recognition or sub-regional Marathi dialects (Varhadi, Ahirani); (4) physical multi-season agronomic field trials and longitudinal farmer usability studies are intentionally outside this system-verification paper and constitute priority future work; and (5) cross-LLM zero-shot generation error sweeps across additional closed/open foundation models remain an avenue for future hosted-API evaluation. All user-facing outputs attach a non-advisory disclaimer directing applicants to confirm final eligibility on official government portals (\path{pmkisan.gov.in}, \path{mahadbt.maharashtra.gov.in}).
 
 \section{Conclusion}\label{sec:conclusion}
 
-Delivering generative AI dependably across multilingual, intermittently connected environments requires bounding probabilistic language models within deterministic data-engineering contracts. By enforcing six formal invariants (\textbf{IS-1}--\textbf{IS-6}), DhanSathi eliminated statutory welfare false awards ($0.00\%$, $p < 10^{-300}$) and floating-point balance drift ($\thinunit{0.00}{INR}$), lifted cross-script multilingual Recall@3 to $89.67\%$ ($+17.67\text{ pp}$ over BM25; $+16.67\text{ pp}$ over ungrounded RRF, $p = 3.53 \times 10^{-13}$), blocked $100\%$ of unsafe JSON payloads across $2{,}000$ fuzzed responses ($88.75\%$ verified yield), and eliminated $32.70\%$ clock-skew write inversions and $21.75\%$ ACK-drop duplicates. Future work will extend the cross-script retrieval index to dialectal speech transcripts and evaluate cooperative-scale deployments.
+Delivering dependable generative AI in multilingual, intermittently connected environments requires bounding probabilistic LLMs inside formally specified neuro-symbolic contracts. Across reproducible deterministic benchmarks (\texttt{seed=42}), DhanSathi eliminated statutory false awards ($0.00\%$ vs.\ $61.89\text{--}65.98\%$, $p < 10^{-300}$) and floating-point balance drift ($\thinunit{0.00}{INR}$), demonstrated that lightweight $\thinunit{0.29}{MB}$ Edge \textbf{IS-6} outperforms a $\thinunit{532.47}{MB}$ quantized multilingual transformer on cross-script Indic queries ($89.67\%$ vs.\ $64.33\%$ R@3, $p = 4.45 \times 10^{-7}$), introduced Adaptive OOV-Gated Neuro-Symbolic Routing achieving $95.33\%$ in-domain and $78.33\%$ zero-alias OOV Recall@3, blocked $100\%$ of unsafe JSON payloads across $2{,}000$ fuzzed responses ($88.75\%$ verified yield), scaled cleanly up to $10{,}000$ chunks, and eliminated $32.70\%$ clock-skew write inversions and $21.75\%$ ACK-drop duplicates. Future work will extend the retrieval index to dialectal speech transcripts and conduct cooperative-level longitudinal field evaluations.
+
+\section*{CRediT Authorship Contribution Statement}
+\textbf{Bhavik Mahesh Achotani:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Declaration of Competing Interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies}
+During this research, the hosted large language model \texttt{llama-3.3-70b-versatile} (via Groq LPU inference) was integrated and evaluated strictly as a software component within the DhanSathi architecture under study. All architectural design, formal specifications, benchmark experiments, statistical analyses, and manuscript text were authored, verified, and approved by the author, who takes full responsibility for the content of the publication.
 
 \section*{Data and Code Availability}
-\ifblinded
-The complete Android client (\path{app/}), FastAPI gateway (\path{server/}), interactive web demo (\path{demo/}), automated \texttt{pytest} suite (\path{server/tests/test_api.py}), structured corpora (\path{schemes.json}, \path{crop_data.csv}, \path{navigation_kb.json}), and fixed-seed (\texttt{seed=42}) benchmark scripts (\path{benchmarks/run_benchmarks.py}) are openly available in a public repository; the repository URL is provided on the separate Title Page to preserve double-anonymous peer review.
-\else
-The complete Android client (\path{app/}), FastAPI gateway (\path{server/}), interactive web demo (\path{demo/}), automated \texttt{pytest} suite (\path{server/tests/test_api.py}), structured corpora (\path{schemes.json}, \path{crop_data.csv}, \path{navigation_kb.json}), and fixed-seed (\texttt{seed=42}) benchmark scripts (\path{benchmarks/run_benchmarks.py}) are openly available at \url{https://github.com/achotanibhavikoffice-ui/Dhansathi}.
-\fi
+The complete Android client (\path{app/}), FastAPI contract server (\path{server/}), interactive web showcase (\path{demo/}), automated \texttt{pytest} integration suite (\path{server/tests/test_api.py}), structured corpora (\path{schemes.json}, \path{crop_data.csv}, \path{navigation_kb.json}), and deterministic (\texttt{seed=42}) benchmark harness (\path{benchmarks/run_benchmarks.py}) are openly available at \url{https://github.com/achotanibhavikoffice-ui/Dhansathi}. A live browser demonstration is hosted at \url{https://huggingface.co/spaces/achotanibhavikoffice-ui/dhansathi}.
 
 \appendix
 \section{Normative JSON Schema Draft 2020-12 Interface Contract}\label{app:schema}
 
-Listing~\ref{lst:schema} specifies the closed-object JSON Schema Draft~2020-12 contract \citep{wright2022jsonschema} enforced at DhanSathi's Pydantic~v2 validation boundary (\textbf{IS-2}, \texttt{server/schemas.py}).
+Listing~\ref{lst:schema} defines the closed-object JSON Schema Draft~2020-12 contract \citep{wright2022jsonschema} enforced at DhanSathi's Pydantic~v2 validation boundary (\textbf{IS-2}, \texttt{server/schemas.py}).
 
 \begin{lstlisting}[caption={Normative JSON Schema Draft 2020-12 contract enforced by DhanSathi (\textbf{IS-2}).},label=lst:schema]
 {

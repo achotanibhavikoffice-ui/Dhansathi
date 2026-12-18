@@ -10,6 +10,7 @@ Generates:
   - paper/figures/fig_rag_ablation.{pdf,png}
   - paper/figures/fig_schema_fuzzing.{pdf,png}
   - paper/figures/fig_lww_sync.{pdf,png}
+  - paper/figures/fig_oov_and_scaling.{pdf,png}
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Literal
 
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -37,6 +40,16 @@ from scipy.sparse import hstack
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
+try:
+    from fastembed import TextEmbedding
+except ImportError:
+    TextEmbedding = None
 
 SEED = 42
 random.seed(SEED)
@@ -778,6 +791,29 @@ def run_benchmark_2() -> dict[str, Any]:
 
     assert len(queries) == 300
 
+    # ---- Pretrained Neural Multilingual Dense Bi-Encoder (MiniLM-L12-v2 ONNX) ----
+    def _rss_mb() -> float:
+        if psutil is not None:
+            return round(psutil.Process(os.getpid()).memory_info().rss / (1024 * 1024), 2)
+        return 0.0
+
+    sparse_index_bytes = (
+        X_word.data.nbytes + X_word.indices.nbytes + X_word.indptr.nbytes
+        + X_char.data.nbytes + X_char.indices.nbytes + X_char.indptr.nbytes
+    )
+    rss_before_neural = _rss_mb()
+    neural_model = None
+    X_neural = None
+    neural_model_name = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    if TextEmbedding is not None:
+        neural_model = TextEmbedding(model_name=neural_model_name)
+        X_neural = np.vstack([np.asarray(v, dtype=np.float32) for v in neural_model.embed(doc_texts)])
+        # L2-normalize once for fast cosine dot-product retrieval
+        norms = np.linalg.norm(X_neural, axis=1, keepdims=True)
+        X_neural = X_neural / np.maximum(norms, 1e-12)
+    rss_after_neural = _rss_mb()
+    neural_rss_delta_mb = round(max(0.0, rss_after_neural - rss_before_neural), 2)
+
     def rank_bm25(q: str) -> list[int]:
         sc = bm25.score_all(q)
         return list(np.argsort(-sc, kind="mergesort"))
@@ -828,7 +864,58 @@ def run_benchmark_2() -> dict[str, Any]:
                     scores[idx] += 0.035  # Deterministic key boost preserving aspect rank among entity chunks
         return list(np.argsort(-scores, kind="mergesort"))
 
-    retrievers = {
+    def rank_neural_minilm(q: str) -> list[int]:
+        assert neural_model is not None and X_neural is not None
+        qv = np.asarray(next(neural_model.embed([q])), dtype=np.float32)
+        qv = qv / max(float(np.linalg.norm(qv)), 1e-12)
+        sc = X_neural @ qv
+        return list(np.argsort(-sc, kind="mergesort"))
+
+    def rank_hybrid_minilm_is6(q: str, k_rrf: int = 60) -> list[int]:
+        r1 = rank_bm25(q)
+        r2 = rank_word_dense(q)
+        r3 = rank_char_dense(q)
+        r4 = rank_neural_minilm(q)
+        scores = np.zeros(len(chunks), dtype=np.float64)
+        for rank_list, weight in [(r1, 1.0), (r2, 0.9), (r3, 1.2), (r4, 1.1)]:
+            for pos, doc_i in enumerate(rank_list):
+                scores[doc_i] += weight / (k_rrf + pos + 1)
+        ql = q.lower()
+        matched_entities = set()
+        for alias, ent in entity_aliases.items():
+            if alias in ql:
+                matched_entities.add(ent)
+        if matched_entities:
+            for idx, ch in enumerate(chunks):
+                if ch["entity"] in matched_entities:
+                    scores[idx] += 0.035
+        return list(np.argsort(-scores, kind="mergesort"))
+
+    def rank_adaptive_neuro_symbolic(q: str, k_rrf: int = 60) -> list[int]:
+        """Adaptive alias-gated neuro-symbolic RRF: uses low-latency IS-6 when an explicit
+        entity alias is detected, and dynamically upweights MiniLM-L12-v2 on OOV queries."""
+        r1 = rank_bm25(q)
+        r2 = rank_word_dense(q)
+        r3 = rank_char_dense(q)
+        r4 = rank_neural_minilm(q)
+        ql = q.lower()
+        matched_entities = {ent for alias, ent in entity_aliases.items() if alias in ql}
+        scores = np.zeros(len(chunks), dtype=np.float64)
+        if matched_entities:
+            weights = [(r1, 1.0), (r2, 0.9), (r3, 1.2), (r4, 1.1)]
+        else:
+            # OOV query detected: prioritize cross-lingual neural semantics while retaining lexical signal
+            weights = [(r1, 0.5), (r2, 0.3), (r3, 0.4), (r4, 3.6)]
+        for rank_list, weight in weights:
+            for pos, doc_i in enumerate(rank_list):
+                scores[doc_i] += weight / (k_rrf + pos + 1)
+        if matched_entities:
+            for idx, ch in enumerate(chunks):
+                if ch["entity"] in matched_entities:
+                    scores[idx] += 0.035
+        return list(np.argsort(-scores, kind="mergesort"))
+
+    retrievers: dict[str, Any] = {
         "bm25": rank_bm25,
         "word_tfidf": rank_word_dense,
         "char_subword": rank_char_dense,
@@ -836,55 +923,68 @@ def run_benchmark_2() -> dict[str, Any]:
         "rrf_no_alias": rank_rrf_no_alias,
         "hybrid_rrf_key": rank_hybrid_rrf,
     }
+    if neural_model is not None:
+        # Warm up ONNX session once before timing
+        _ = rank_neural_minilm(queries[0]["q"])
+        retrievers["neural_minilm"] = rank_neural_minilm
+        retrievers["hybrid_minilm_is6"] = rank_hybrid_minilm_is6
+        retrievers["adaptive_neuro_symbolic"] = rank_adaptive_neuro_symbolic
 
-    metrics = {}
-    rr_arrays = {}
-    for name, fn in retrievers.items():
-        r1_hits, r3_hits, r5_hits = 0, 0, 0
-        mrr_list, ndcg5_list, lats_ms = [], [], []
-        by_lang = {lg: {"r1": 0, "r3": 0, "mrr": [], "n": 0} for lg in ["EN", "HI", "MR"]}
-        for item in queries:
-            gt_i = id_to_idx[item["gt"]]
-            t0 = time.perf_counter_ns()
-            ranking = fn(item["q"])
-            t1 = time.perf_counter_ns()
-            lats_ms.append((t1 - t0) / 1e6)
-            pos = ranking.index(gt_i) + 1  # 1-indexed
-            rr = 1.0 / pos
-            ndcg = (1.0 / math.log2(pos + 1)) if pos <= 5 else 0.0
-            r1_hits += int(pos == 1)
-            r3_hits += int(pos <= 3)
-            r5_hits += int(pos <= 5)
-            mrr_list.append(rr)
-            ndcg5_list.append(ndcg)
-            bl = by_lang[item["lang"]]
-            bl["n"] += 1
-            bl["r1"] += int(pos == 1)
-            bl["r3"] += int(pos <= 3)
-            bl["mrr"].append(rr)
+    def _eval_query_set(qset: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+        m_out: dict[str, Any] = {}
+        rr_out: dict[str, np.ndarray] = {}
+        for name, fn in retrievers.items():
+            r1_hits, r3_hits, r5_hits = 0, 0, 0
+            mrr_list, ndcg5_list, lats_ms = [], [], []
+            by_lang = {lg: {"r1": 0, "r3": 0, "mrr": [], "n": 0} for lg in ["EN", "HI", "MR"]}
+            for item in qset:
+                gt_i = id_to_idx[item["gt"]]
+                t0 = time.perf_counter_ns()
+                ranking = fn(item["q"])
+                t1 = time.perf_counter_ns()
+                lats_ms.append((t1 - t0) / 1e6)
+                pos = ranking.index(gt_i) + 1  # 1-indexed
+                rr = 1.0 / pos
+                ndcg = (1.0 / math.log2(pos + 1)) if pos <= 5 else 0.0
+                r1_hits += int(pos == 1)
+                r3_hits += int(pos <= 3)
+                r5_hits += int(pos <= 5)
+                mrr_list.append(rr)
+                ndcg5_list.append(ndcg)
+                bl = by_lang[item["lang"]]
+                bl["n"] += 1
+                bl["r1"] += int(pos == 1)
+                bl["r3"] += int(pos <= 3)
+                bl["mrr"].append(rr)
 
-        rr_arrays[name] = np.array(mrr_list)
-        metrics[name] = {
-            "recall_at_1_pct": round(100.0 * r1_hits / len(queries), 2),
-            "recall_at_3_pct": round(100.0 * r3_hits / len(queries), 2),
-            "recall_at_5_pct": round(100.0 * r5_hits / len(queries), 2),
-            "mrr": round(float(np.mean(mrr_list)), 4),
-            "ndcg_at_5": round(float(np.mean(ndcg5_list)), 4),
-            "latency_ms_p50": round(float(np.percentile(lats_ms, 50)), 3),
-            "latency_ms_p99": round(float(np.percentile(lats_ms, 99)), 3),
-            "by_lang": {
-                lg: {
-                    "recall_at_1_pct": round(100.0 * v["r1"] / v["n"], 2),
-                    "recall_at_3_pct": round(100.0 * v["r3"] / v["n"], 2),
-                    "mrr": round(float(np.mean(v["mrr"])), 4),
-                }
-                for lg, v in by_lang.items()
-            },
-        }
+            rr_out[name] = np.array(mrr_list)
+            m_out[name] = {
+                "recall_at_1_pct": round(100.0 * r1_hits / len(qset), 2),
+                "recall_at_3_pct": round(100.0 * r3_hits / len(qset), 2),
+                "recall_at_5_pct": round(100.0 * r5_hits / len(qset), 2),
+                "mrr": round(float(np.mean(mrr_list)), 4),
+                "ndcg_at_5": round(float(np.mean(ndcg5_list)), 4),
+                "latency_ms_p50": round(float(np.percentile(lats_ms, 50)), 3),
+                "latency_ms_p99": round(float(np.percentile(lats_ms, 99)), 3),
+                "by_lang": {
+                    lg: {
+                        "recall_at_1_pct": round(100.0 * v["r1"] / max(1, v["n"]), 2),
+                        "recall_at_3_pct": round(100.0 * v["r3"] / max(1, v["n"]), 2),
+                        "mrr": round(float(np.mean(v["mrr"])) if v["mrr"] else 0.0, 4),
+                    }
+                    for lg, v in by_lang.items()
+                },
+            }
+        return m_out, rr_out
 
-    # Paired Wilcoxon signed-rank test on MRR (Hybrid vs each baseline)
+    metrics, rr_arrays = _eval_query_set(queries)
+
+    # Paired Wilcoxon signed-rank test on MRR (IS-6 vs each baseline; and Hybrid MiniLM+IS-6 vs baselines)
     wilcoxon_tests = {}
-    for base in ["bm25", "word_tfidf", "char_subword", "lsa_svd", "rrf_no_alias"]:
+    base_list = ["bm25", "word_tfidf", "char_subword", "lsa_svd", "rrf_no_alias"]
+    if "neural_minilm" in rr_arrays:
+        base_list.append("neural_minilm")
+    for base in base_list:
         diff = rr_arrays["hybrid_rrf_key"] - rr_arrays[base]
         nonzero = diff[diff != 0]
         if len(nonzero) > 0:
@@ -893,7 +993,241 @@ def run_benchmark_2() -> dict[str, Any]:
         else:
             wilcoxon_tests[base] = {"W_stat": 0.0, "p_value": 1.0, "improved_queries": 0, "degraded_queries": 0}
 
-    return {"corpus_chunks": len(chunks), "total_queries": len(queries), "metrics": metrics, "wilcoxon_vs_hybrid": wilcoxon_tests}
+    wilcoxon_hybrid_minilm = {}
+    if "adaptive_neuro_symbolic" in rr_arrays:
+        for base in ["bm25", "rrf_no_alias", "neural_minilm", "hybrid_rrf_key"]:
+            diff = rr_arrays["adaptive_neuro_symbolic"] - rr_arrays[base]
+            nonzero = diff[diff != 0]
+            if len(nonzero) > 0:
+                w_stat, p_val = stats.wilcoxon(rr_arrays["adaptive_neuro_symbolic"], rr_arrays[base], alternative="greater")
+                wilcoxon_hybrid_minilm[base] = {"W_stat": round(float(w_stat), 2), "p_value": float(p_val), "improved_queries": int(np.sum(diff > 0)), "degraded_queries": int(np.sum(diff < 0))}
+            else:
+                wilcoxon_hybrid_minilm[base] = {"W_stat": 0.0, "p_value": 1.0, "improved_queries": 0, "degraded_queries": 0}
+
+    # ---- Held-Out Out-of-Vocabulary (OOV) / Zero-Alias-Overlap Stress Slice (N = 60: 20 EN, 20 HI, 20 MR) ----
+    # Deliberately excludes ALL target entity_aliases substrings so alias lookup contributes ZERO boost.
+    oov_queries: list[dict[str, Any]] = [
+        # 20 EN OOV queries
+        {"lang": "EN", "q": "Pink bollworm and mid-season dry spell protection in Vidarbha fiber fields", "gt": "crop_cotton_risk"},
+        {"lang": "EN", "q": "Twelve-month annual cane harvest timing and heavy furrow watering needs", "gt": "crop_sugarcane_agro"},
+        {"lang": "EN", "q": "Red rot and white grub stem damage control in Western Maharashtra", "gt": "crop_sugarcane_risk"},
+        {"lang": "EN", "q": "Purple blotch, thrips, and Nashik bulb market price swings", "gt": "crop_onion_risk"},
+        {"lang": "EN", "q": "Kharif pigeon pea pod borer and Fusarium wilt management in Marathwada", "gt": "crop_tur_risk"},
+        {"lang": "EN", "q": "Rabi chickpea Helicoverpa pod borer and collar rot remedies", "gt": "crop_gram_risk"},
+        {"lang": "EN", "q": "Fall armyworm and waterlogging threats in Central Maharashtra corn", "gt": "crop_maize_risk"},
+        {"lang": "EN", "q": "Yellow mosaic virus and stem fly damage during Kharif harvest rain", "gt": "crop_soybean_risk"},
+        {"lang": "EN", "q": "Tikka leaf spot and aflatoxin damage in peanut oilseed pods", "gt": "crop_groundnut_risk"},
+        {"lang": "EN", "q": "Dryland sorghum shoot fly and grain mold control in Marathwada", "gt": "crop_jowar_risk"},
+        {"lang": "EN", "q": "Bacterial blight Telya and fruit cracking in perennial orchard Bahar", "gt": "crop_pomegranate_risk"},
+        {"lang": "EN", "q": "Perennial Nashik orchard cultivation cost of 95000 INR per acre", "gt": "crop_pomegranate_econ"},
+        {"lang": "EN", "q": "Annual direct Rs 6000 cash grant in three installments for two-hectare growers", "gt": "scheme_pm_kisan_rule"},
+        {"lang": "EN", "q": "Hailstorm and drought crop loss insurance with 2 percent Kharif premium", "gt": "scheme_pmfby_rule"},
+        {"lang": "EN", "q": "Rainwater harvesting basin construction grant up to 75000 INR in Maharashtra", "gt": "scheme_mh_farm_pond_rule"},
+        {"lang": "EN", "q": "Water-saving sprinkler micro-irrigation subsidy covering up to 80 percent cost", "gt": "scheme_pmksy_drip_rule"},
+        {"lang": "EN", "q": "Power tiller, harvester, and sprayer equipment purchase grant up to 50 percent", "gt": "scheme_agri_mech_rule"},
+        {"lang": "EN", "q": "Three percent prompt-repayment bank interest rebate on short-term crop loans", "gt": "scheme_interest_subv_rule"},
+        {"lang": "EN", "q": "Capital grant up to 87500 INR for 25 MT Nashik bulb warehouse structure", "gt": "scheme_mh_onion_hort_rule"},
+        {"lang": "EN", "q": "Check bank passbook, Satbara 7/12 extract, and Aadhaar checklist for 6000 grant", "gt": "scheme_pm_kisan_docs"},
+        # 20 HI OOV queries (using indirect synonyms / pest names / vernacular descriptions with zero alias triggers)
+        {"lang": "HI", "q": "विदर्भ की रेशेदार फसल में गुलाबी सुंडी और सूखे से बचाव के उपाय", "gt": "crop_cotton_risk"},
+        {"lang": "HI", "q": "बारहमासी मीठी फसल में लाल सड़न और सफेद लट कीट नियंत्रण", "gt": "crop_sugarcane_risk"},
+        {"lang": "HI", "q": "नासिक की कंद फसल में बैंगनी धब्बा थ्रिप्स और बाजार भाव उतार-चढ़ाव", "gt": "crop_onion_risk"},
+        {"lang": "HI", "q": "खरीफ दाल फसल में फली छेदक और उकठा रोग से बचाव कैसे करें", "gt": "crop_tur_risk"},
+        {"lang": "HI", "q": "रबी दलहन में हेलिकोवर्पा फली छेदक और जड़ सड़न बीमारी का इलाज", "gt": "crop_gram_risk"},
+        {"lang": "HI", "q": "मध्य महाराष्ट्र की खरीफ भुट्टा फसल में फॉल आर्मीवर्म और जलभराव खतरा", "gt": "crop_maize_risk"},
+        {"lang": "HI", "q": "मराठवाड़ा की तिलहन फसल में पीला मोजेक वायरस और तना मक्खी नियंत्रण", "gt": "crop_soybean_risk"},
+        {"lang": "HI", "q": "तिलहनी फली में टिक्का पत्ती धब्बा रोग और एफ्लाटॉक्सिन नमी से नुकसान", "gt": "crop_groundnut_risk"},
+        {"lang": "HI", "q": "सूखा प्रभावित क्षेत्र के मोटे अनाज में तना मक्खी और दाना फफूंदी रोग", "gt": "crop_jowar_risk"},
+        {"lang": "HI", "q": "नासिक के फल बाग में तेल्या जीवाणु झुलसा और फल फटने की समस्या", "gt": "crop_pomegranate_risk"},
+        {"lang": "HI", "q": "दो हेक्टेयर तक छोटे खेतिहरों को साल में तीन किस्तों में 6000 रुपये सहायता", "gt": "scheme_pm_kisan_rule"},
+        {"lang": "HI", "q": "खरीफ दो प्रतिशत और रबी डेढ़ प्रतिशत प्रीमियम पर सूखा ओलावृष्टि सुरक्षा", "gt": "scheme_pmfby_rule"},
+        {"lang": "HI", "q": "महाराष्ट्र में बारिश का पानी जमा करने वाले गड्ढे पर 75000 रुपये मदद", "gt": "scheme_mh_farm_pond_rule"},
+        {"lang": "HI", "q": "पानी बचाने वाले फव्वारा और सूक्ष्म सिंचाई उपकरण पर 80 प्रतिशत अनुदान", "gt": "scheme_pmksy_drip_rule"},
+        {"lang": "HI", "q": "पावर टिलर हार्वेस्टर और स्प्रेयर मशीन खरीदने पर 50 प्रतिशत सरकारी छूट", "gt": "scheme_agri_mech_rule"},
+        {"lang": "HI", "q": "तीन लाख तक अल्पकालिक खेती कर्ज समय पर चुकाने पर 3 प्रतिशत ब्याज वापसी", "gt": "scheme_interest_subv_rule"},
+        {"lang": "HI", "q": "महाराष्ट्र में 25 मीट्रिक टन बागवानी गोदाम बनाने के लिए 87500 रुपये अनुदान", "gt": "scheme_mh_onion_hort_rule"},
+        {"lang": "HI", "q": "सालाना 6000 रुपये डीबीटी सहायता के लिए आधार और सातबारा कागजात सूची", "gt": "scheme_pm_kisan_docs"},
+        {"lang": "HI", "q": "बारिश आधारित मोटे अनाज की सितंबर बुवाई और फरवरी कटाई समय सारणी", "gt": "crop_jowar_agro"},
+        {"lang": "HI", "q": "फलीदार तिलहन फसल का जून और जनवरी बुवाई चक्र तथा फव्वारा सिंचाई", "gt": "crop_groundnut_agro"},
+        # 20 MR OOV queries (indirect Marathi descriptions with zero alias triggers)
+        {"lang": "MR", "q": "विदर्भातील पांढऱ्या सोन्यावरील गुलाबी बोंडअळी आणि कोरडवाहू ताण व्यवस्थापन", "gt": "crop_cotton_risk"},
+        {"lang": "MR", "q": "पश्चिम महाराष्ट्रातील बारामाही पिकावरील लाल कुज आणि हुमणी कीड उपाय", "gt": "crop_sugarcane_risk"},
+        {"lang": "MR", "q": "नाशिकमधील भाजीपाला पिकावरील करपा थ्रिप्स आणि बाजारभाव चढउतार धोका", "gt": "crop_onion_risk"},
+        {"lang": "MR", "q": "मराठवाड्यातील खरीप डाळवर्गीय पिकातील शेंगा पोखरणारी अळी आणि मर रोग", "gt": "crop_tur_risk"},
+        {"lang": "MR", "q": "रब्बी कडधान्यावरील घाटे अळी आणि मूळकुज रोगावर नियंत्रण कसे करावे", "gt": "crop_gram_risk"},
+        {"lang": "MR", "q": "मध्य महाराष्ट्रातील खरीप चारा पिकावरील लष्करी अळी आणि पाणी साचणे", "gt": "crop_maize_risk"},
+        {"lang": "MR", "q": "मराठवाड्यातील तेलबिया पिकावरील पिवळा मोझॅक विषाणू आणि खोडमाशी प्रादुर्भाव", "gt": "crop_soybean_risk"},
+        {"lang": "MR", "q": "जमिनीखालील शेंगांवरील टिक्का पानांवरील ठिपके आणि बुरशी नुकसान टाळणे", "gt": "crop_groundnut_risk"},
+        {"lang": "MR", "q": "कोरडवाहू तृणधान्यावरील खोडमाशी आणि कणसातील बुरशी रोगावर उपाययोजना", "gt": "crop_jowar_risk"},
+        {"lang": "MR", "q": "नाशिकच्या फळबागेतील तेल्या जीवाणूजन्य करपा आणि फळे तडकणे नियंत्रण", "gt": "crop_pomegranate_risk"},
+        {"lang": "MR", "q": "दोन हेक्टर मर्यादेतील अल्पभूधारकांना वर्षाला तीन हप्त्यांत 6000 रुपये मदत", "gt": "scheme_pm_kisan_rule"},
+        {"lang": "MR", "q": "खरीप दोन टक्के आणि रब्बी दीड टक्के हप्त्यावर दुष्काळ गारपीट संरक्षण", "gt": "scheme_pmfby_rule"},
+        {"lang": "MR", "q": "महाराष्ट्रात पावसाचे पाणी साठवण्यासाठी 75000 रुपये सरकारी मदत पात्रता", "gt": "scheme_mh_farm_pond_rule"},
+        {"lang": "MR", "q": "तुषार आणि सूक्ष्म सिंचन संचासाठी 80 टक्के सरकारी सवलत पात्रता अटी", "gt": "scheme_pmksy_drip_rule"},
+        {"lang": "MR", "q": "पॉवर टिलर हार्वेस्टर आणि फवारणी यंत्र खरेदीसाठी 50 टक्के अर्थसहाय्य", "gt": "scheme_agri_mech_rule"},
+        {"lang": "MR", "q": "तीन लाखांपर्यंत पीक कर्ज वेळेवर परतफेड केल्यास 3 टक्के व्याज परतावा", "gt": "scheme_interest_subv_rule"},
+        {"lang": "MR", "q": "नाशिक भागात 25 मेट्रिक टन गोदाम बांधणीसाठी 87500 रुपये भांडवली मदत", "gt": "scheme_mh_onion_hort_rule"},
+        {"lang": "MR", "q": "सहा हजार रुपये वार्षिक मदतीसाठी आधार सातबारा आणि बँक पासबुक कागदपत्रे", "gt": "scheme_pm_kisan_docs"},
+        {"lang": "MR", "q": "सप्टेंबर ऑक्टोबर पेरणी आणि फेब्रुवारी कापणी असलेले कोरडवाहू तृणधान्य", "gt": "crop_jowar_agro"},
+        {"lang": "MR", "q": "तुषार सिंचनावर जून आणि जानेवारी महिन्यात घेतली जाणारी तेलबिया शेंग", "gt": "crop_groundnut_agro"},
+    ]
+    assert len(oov_queries) == 60
+    # Strict verification: ZERO OOV queries may hit the target entity's alias dictionary!
+    oov_alias_leak_count = 0
+    for item in oov_queries:
+        ql = item["q"].lower()
+        target_ent = chunks[id_to_idx[item["gt"]]]["entity"]
+        hit_ents = {ent for alias, ent in entity_aliases.items() if alias in ql}
+        if target_ent in hit_ents:
+            oov_alias_leak_count += 1
+            raise AssertionError(f"OOV query leaked target alias for {target_ent}: {item['q']}")
+    oov_metrics, oov_rr_arrays = _eval_query_set(oov_queries)
+
+    oov_wilcoxon = {}
+    if "neural_minilm" in oov_rr_arrays and "adaptive_neuro_symbolic" in oov_rr_arrays:
+        for pair_name, a_key, b_key in [
+            ("neural_vs_is6", "neural_minilm", "hybrid_rrf_key"),
+            ("adaptive_vs_is6", "adaptive_neuro_symbolic", "hybrid_rrf_key"),
+            ("adaptive_vs_static_hybrid", "adaptive_neuro_symbolic", "hybrid_minilm_is6"),
+            ("adaptive_vs_neural", "adaptive_neuro_symbolic", "neural_minilm"),
+        ]:
+            diff = oov_rr_arrays[a_key] - oov_rr_arrays[b_key]
+            nonzero = diff[diff != 0]
+            if len(nonzero) > 0:
+                w_stat, p_val = stats.wilcoxon(oov_rr_arrays[a_key], oov_rr_arrays[b_key], alternative="two-sided")
+                oov_wilcoxon[pair_name] = {
+                    "W_stat": round(float(w_stat), 2),
+                    "p_value": float(p_val),
+                    "improved": int(np.sum(diff > 0)),
+                    "degraded": int(np.sum(diff < 0)),
+                }
+
+    # ---- Corpus-Scaling CPU Latency Stress Test (60 -> 500 -> 1,000 -> 5,000 -> 10,000 chunks) ----
+    rng_scale = random.Random(SEED)
+    scale_tiers = [60, 500, 1000, 5000, 10000]
+    sample_qs = [queries[i]["q"] for i in range(0, 300, 6)]  # 50 balanced EN/HI/MR queries
+    assert len(sample_qs) == 50
+
+    districts = [
+        "Nagpur", "Amravati", "Yavatmal", "Nashik", "Pune", "Kolhapur", "Satara",
+        "Aurangabad", "Latur", "Nanded", "Jalgaon", "Solapur", "Ahmednagar", "Akola", "Buldhana",
+    ]
+    base_texts = list(doc_texts)
+    base_entities = [ch["entity"] for ch in chunks]
+    max_n = max(scale_tiers)
+    all_scale_texts = list(base_texts)
+    all_scale_entities = list(base_entities)
+    while len(all_scale_texts) < max_n:
+        idx_src = len(all_scale_texts) % len(base_texts)
+        dist = districts[len(all_scale_texts) % len(districts)]
+        yr = 2020 + (len(all_scale_texts) % 7)
+        all_scale_texts.append(f"{base_texts[idx_src]} district {dist} block {len(all_scale_texts)} cycle {yr}")
+        all_scale_entities.append(f"{base_entities[idx_src]}_ext_{len(all_scale_texts) % 200}")
+
+    # Pre-encode query vectors + synthetic unit-norm neural document bank up to 10,000 chunks
+    # (Measures authentic per-query ONNX encode latency + real (1,384)@(384,N) dense retrieval scan!)
+    q_neural_vecs = None
+    neural_bank_10k = None
+    if neural_model is not None and X_neural is not None:
+        rng_np = np.random.default_rng(SEED)
+        extra_vecs = rng_np.standard_normal((max_n - len(base_texts), X_neural.shape[1]), dtype=np.float32)
+        extra_vecs /= np.maximum(np.linalg.norm(extra_vecs, axis=1, keepdims=True), 1e-12)
+        neural_bank_10k = np.vstack([X_neural, extra_vecs])
+
+    scaling_results = []
+    for n_docs in scale_tiers:
+        sub_texts = all_scale_texts[:n_docs]
+        sub_ents = all_scale_entities[:n_docs]
+        s_bm25 = OkapiBM25(sub_texts)
+        s_wvec = TfidfVectorizer(analyzer="word", ngram_range=(1, 2), token_pattern=r"[\w\u0900-\u097F]+")
+        s_Xw = s_wvec.fit_transform(sub_texts)
+        s_cvec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))
+        s_Xc = s_cvec.fit_transform(sub_texts)
+        idx_mb = round(
+            (s_Xw.data.nbytes + s_Xw.indices.nbytes + s_Xw.indptr.nbytes
+             + s_Xc.data.nbytes + s_Xc.indices.nbytes + s_Xc.indptr.nbytes) / (1024 * 1024),
+            3,
+        )
+
+        # Time Okapi BM25
+        bm25_lats = []
+        for q in sample_qs:
+            t0 = time.perf_counter_ns()
+            sc = s_bm25.score_all(q)
+            _ = np.argsort(-sc, kind="mergesort")
+            bm25_lats.append((time.perf_counter_ns() - t0) / 1e6)
+
+        # Time DhanSathi Edge IS-6 (sparse BM25 + word/char TF-IDF + alias boost; top-k partial sort)
+        is6_lats = []
+        k_rrf = 60
+        for q in sample_qs:
+            t0 = time.perf_counter_ns()
+            sc1 = s_bm25.score_all(q)
+            sc2 = (s_Xw @ s_wvec.transform([q]).T).toarray().ravel()
+            sc3 = (s_Xc @ s_cvec.transform([q]).T).toarray().ravel()
+            # Vectorized rank computation
+            r1 = np.argsort(-sc1, kind="mergesort")
+            r2 = np.argsort(-sc2, kind="mergesort")
+            r3 = np.argsort(-sc3, kind="mergesort")
+            scores = np.zeros(n_docs, dtype=np.float64)
+            inv_ranks = 1.0 / (k_rrf + np.arange(1, n_docs + 1, dtype=np.float64))
+            scores[r1] += 1.0 * inv_ranks
+            scores[r2] += 0.9 * inv_ranks
+            scores[r3] += 1.2 * inv_ranks
+            ql = q.lower()
+            m_ents = {ent for alias, ent in entity_aliases.items() if alias in ql}
+            if m_ents:
+                for idx_e, ent_val in enumerate(sub_ents):
+                    if ent_val in m_ents:
+                        scores[idx_e] += 0.035
+            _ = np.argpartition(-scores, min(9, n_docs - 1))[:10]
+            is6_lats.append((time.perf_counter_ns() - t0) / 1e6)
+
+        # Time Neural MiniLM-L12-v2 ONNX (live query encode + dense matrix-vector similarity scan)
+        neural_lats = []
+        neural_idx_mb = 0.0
+        if neural_model is not None and neural_bank_10k is not None:
+            sub_bank = neural_bank_10k[:n_docs]
+            neural_idx_mb = round(sub_bank.nbytes / (1024 * 1024), 3)
+            for q in sample_qs:
+                t0 = time.perf_counter_ns()
+                qv = np.asarray(next(neural_model.embed([q])), dtype=np.float32)
+                qv /= max(float(np.linalg.norm(qv)), 1e-12)
+                sc_n = sub_bank @ qv
+                _ = np.argpartition(-sc_n, min(9, n_docs - 1))[:10]
+                neural_lats.append((time.perf_counter_ns() - t0) / 1e6)
+
+        scaling_results.append({
+            "corpus_chunks": n_docs,
+            "sparse_index_mb": idx_mb,
+            "neural_index_mb": neural_idx_mb,
+            "bm25_p50_ms": round(float(np.percentile(bm25_lats, 50)), 3),
+            "bm25_p99_ms": round(float(np.percentile(bm25_lats, 99)), 3),
+            "is6_p50_ms": round(float(np.percentile(is6_lats, 50)), 3),
+            "is6_p99_ms": round(float(np.percentile(is6_lats, 99)), 3),
+            "neural_minilm_p50_ms": round(float(np.percentile(neural_lats, 50)), 3) if neural_lats else None,
+            "neural_minilm_p99_ms": round(float(np.percentile(neural_lats, 99)), 3) if neural_lats else None,
+        })
+
+    return {
+        "corpus_chunks": len(chunks),
+        "total_queries": len(queries),
+        "neural_model": neural_model_name if neural_model is not None else None,
+        "memory_footprint": {
+            "sparse_is6_index_mb": round(sparse_index_bytes / (1024 * 1024), 4),
+            "neural_minilm_rss_delta_mb": neural_rss_delta_mb,
+        },
+        "metrics": metrics,
+        "wilcoxon_vs_hybrid": wilcoxon_tests,
+        "wilcoxon_hybrid_minilm": wilcoxon_hybrid_minilm,
+        "oov_evaluation": {
+            "total_oov_queries": len(oov_queries),
+            "target_alias_hits": oov_alias_leak_count,
+            "metrics": oov_metrics,
+            "wilcoxon": oov_wilcoxon,
+        },
+        "corpus_scaling": scaling_results,
+    }
 
 
 # ============================================================================
@@ -1341,11 +1675,20 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
         "axes.spines.right": False,
     })
 
-    # ---- Figure 2: Multilingual RAG Retrieval Ablation ----
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.7))
-    methods = ["bm25", "char_subword", "lsa_svd", "rrf_no_alias", "hybrid_rrf_key"]
-    labels = ["Okapi\nBM25", "Char 3–5g\nTF-IDF", "Dense LSA\n(SVD-48)", "Subword RRF\n(γ = 0)", "Hybrid RRF\n(IS-6)"]
-    colors = ["#64748B", "#94A3B8", "#0284C7", "#3B82F6", "#0F4C81"]
+    # ---- Figure 2: Multilingual RAG Retrieval Ablation (Including Neural MiniLM-L12-v2 & Adaptive Fusion) ----
+    has_neural = "neural_minilm" in b2["metrics"]
+    if has_neural:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.0, 4.0))
+        methods = ["bm25", "lsa_svd", "rrf_no_alias", "neural_minilm", "hybrid_rrf_key", "adaptive_neuro_symbolic"]
+        labels = ["Okapi\nBM25", "Dense LSA\n(SVD-48)", "RRF\n(γ = 0)", "Neural\nMiniLM", "Edge IS-6\n(Alias RRF)", "Adaptive\nMiniLM+IS-6"]
+        colors = ["#64748B", "#94A3B8", "#38BDF8", "#D97706", "#0F4C81", "#15803D"]
+        short_lbls = ["BM25", "LSA", "RRF (γ=0)", "Neural MiniLM", "Edge IS-6", "Adaptive Fusion"]
+    else:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.7))
+        methods = ["bm25", "char_subword", "lsa_svd", "rrf_no_alias", "hybrid_rrf_key"]
+        labels = ["Okapi\nBM25", "Char 3–5g\nTF-IDF", "Dense LSA\n(SVD-48)", "Subword RRF\n(γ = 0)", "Hybrid RRF\n(IS-6)"]
+        colors = ["#64748B", "#94A3B8", "#0284C7", "#3B82F6", "#0F4C81"]
+        short_lbls = ["BM25", "Char 3–5g", "Dense LSA", "RRF (γ=0)", "Hybrid RRF (IS-6)"]
 
     x = np.arange(len(methods))
     w = 0.25
@@ -1357,41 +1700,116 @@ def generate_figures(b2: dict[str, Any], b3: dict[str, Any], b4: dict[str, Any])
     b_r3 = ax1.bar(x, r3, w, label="Recall@3 (%)", color="#3B82F6")
     b_mrr = ax1.bar(x + w, mrr, w, label="MRR (×100)", color="#0EA5E9")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(labels, fontsize=8.3)
-    ax1.set_ylim(0, 118)
+    ax1.set_xticklabels(labels, fontsize=8.0)
+    ax1.set_ylim(0, 120)
     ax1.set_ylabel("Score (%)")
-    ax1.set_title("(a) Retrieval & Component Ablation (N = 300 Queries)")
+    ax1.set_title("(a) In-Domain Retrieval Ablation (N = 300 Queries)")
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
     ax1.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.6)
     for bars in [b_r1, b_r3, b_mrr]:
         for bar in bars:
             h = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.1, f"{h:.1f}", ha="center", va="bottom", fontsize=6.7)
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}", ha="center", va="bottom", fontsize=6.5)
 
     langs = ["EN", "HI", "MR"]
     lx = np.arange(len(langs))
-    lw = 0.16
-    for idx, (m, lbl, col) in enumerate(zip(methods, ["BM25", "Char 3–5g", "Dense LSA", "RRF (γ=0)", "Hybrid RRF (IS-6)"], colors)):
+    lw = 0.135 if has_neural else 0.16
+    offset_center = (len(methods) - 1) / 2.0
+    for idx, (m, lbl, col) in enumerate(zip(methods, short_lbls, colors)):
         vals = [b2["metrics"][m]["by_lang"][lg]["recall_at_3_pct"] for lg in langs]
-        bars = ax2.bar(lx + (idx - 2.0) * lw, vals, lw, label=lbl, color=col)
-        if m in ("rrf_no_alias", "hybrid_rrf_key"):
+        bars = ax2.bar(lx + (idx - offset_center) * lw, vals, lw, label=lbl, color=col)
+        if m in ("neural_minilm", "hybrid_rrf_key", "adaptive_neuro_symbolic"):
             for lg_i, bar in enumerate(bars):
-                if m == "rrf_no_alias" and lg_i == 0:
+                if lg_i == 0 and m == "hybrid_rrf_key" and has_neural:
                     continue
                 h = bar.get_height()
-                ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.0f}%", ha="center", va="bottom", fontsize=6.8, fontweight="bold" if m == "hybrid_rrf_key" else "normal")
+                dx = -2 if m == "hybrid_rrf_key" else (2 if m == "adaptive_neuro_symbolic" else 0)
+                dy = 3 if m == "adaptive_neuro_symbolic" and lg_i > 0 else 1.2
+                ax2.annotate(
+                    f"{h:.0f}%",
+                    (bar.get_x() + bar.get_width() / 2, h),
+                    textcoords="offset points",
+                    xytext=(dx, dy + 2),
+                    ha="center",
+                    va="bottom",
+                    fontsize=6.5,
+                    fontweight="bold" if m in ("hybrid_rrf_key", "adaptive_neuro_symbolic") else "normal",
+                )
     ax2.set_xticks(lx)
     ax2.set_xticklabels(["English\n(n=100)", "Hindi / Hinglish\n(n=100)", "Marathi / Minglish\n(n=100)"])
-    ax2.set_ylim(0, 127)
+    ax2.set_ylim(0, 132)
     ax2.set_ylabel("Recall@3 (%)")
     ax2.set_title("(b) Cross-Lingual Recall@3 Parity Breakdown")
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
-    ax2.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.3)
+    ax2.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.2)
 
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig_rag_ablation.pdf", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig_rag_ablation.png", dpi=600, bbox_inches="tight")
     plt.close(fig)
+
+    # ---- Figure 5: Held-Out OOV Generalization & Corpus-Scaling Latency (60 -> 10,000 Chunks) ----
+    if "oov_evaluation" in b2 and "corpus_scaling" in b2:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 3.9))
+        oov_m = b2["oov_evaluation"]["metrics"]
+        comp_keys = ["bm25", "neural_minilm", "hybrid_rrf_key", "hybrid_minilm_is6", "adaptive_neuro_symbolic"] if has_neural else ["bm25", "char_subword", "rrf_no_alias", "hybrid_rrf_key"]
+        comp_lbls = ["Okapi\nBM25", "Neural\nMiniLM", "Edge IS-6\n(Alias RRF)", "Static\nMiniLM+IS-6", "Adaptive\nOOV-Gated"] if has_neural else ["BM25", "Char 3–5g", "RRF (γ=0)", "Edge IS-6"]
+        cx = np.arange(len(comp_keys))
+        bw = 0.34
+        in_r3 = [b2["metrics"][k]["recall_at_3_pct"] for k in comp_keys]
+        oov_r3 = [oov_m[k]["recall_at_3_pct"] for k in comp_keys]
+        b_in = ax1.bar(cx - bw / 2, in_r3, bw, label="In-Domain (N = 300)", color="#0F4C81")
+        b_oov = ax1.bar(cx + bw / 2, oov_r3, bw, label="Held-Out OOV (N = 60, 0% Alias)", color="#D97706")
+        ax1.set_xticks(cx)
+        ax1.set_xticklabels(comp_lbls, fontsize=8.0)
+        ax1.set_ylim(0, 120)
+        ax1.set_ylabel("Recall@3 (%)")
+        ax1.set_title("(a) In-Domain vs. Zero-Alias OOV Generalization")
+        ax1.grid(axis="y", linestyle="--", alpha=0.35)
+        ax1.legend(loc="upper center", ncol=2, frameon=True, fontsize=7.6)
+        for bars in [b_in, b_oov]:
+            for bar in bars:
+                h = bar.get_height()
+                ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.3, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.0)
+
+        sc_rows = b2["corpus_scaling"]
+        xs = [r["corpus_chunks"] for r in sc_rows]
+        y_bm25 = [r["bm25_p50_ms"] for r in sc_rows]
+        y_is6 = [r["is6_p50_ms"] for r in sc_rows]
+        ax2.plot(xs, y_bm25, marker="^", linewidth=1.8, color="#64748B", label="Okapi BM25 (CPU)")
+        ax2.plot(xs, y_is6, marker="s", linewidth=2.2, color="#0F4C81", label="DhanSathi Edge IS-6 (CPU)")
+        if has_neural and sc_rows[0]["neural_minilm_p50_ms"] is not None:
+            y_neu = [r["neural_minilm_p50_ms"] for r in sc_rows]
+            ax2.plot(xs, y_neu, marker="o", linewidth=2.0, color="#D97706", label="Neural MiniLM-L12-v2 (ONNX CPU)")
+            for idx_p, (x_pt, y_n) in enumerate(zip(xs, y_neu)):
+                dy_n = -13 if idx_p in (3, 4) else 7
+                ax2.annotate(f"{y_n:.1f}", (x_pt, y_n), textcoords="offset points", xytext=(0, dy_n), ha="center", fontsize=7.3, color="#B45309")
+        for idx_p, (x_pt, y_i) in enumerate(zip(xs, y_is6)):
+            if idx_p == 0:
+                offset_xy = (10, 6)
+            elif idx_p == 1:
+                offset_xy = (0, 7)
+            elif idx_p == 3:
+                offset_xy = (-6, 8)
+            elif idx_p == 4:
+                offset_xy = (-14, -2)
+            else:
+                offset_xy = (0, -12)
+            ax2.annotate(f"{y_i:.1f}", (x_pt, y_i), textcoords="offset points", xytext=offset_xy, ha="center", fontsize=7.3, color="#0F4C81")
+        ax2.set_xscale("log")
+        ax2.set_xticks(xs)
+        ax2.set_xticklabels([str(v) for v in xs])
+        ax2.set_ylim(-2, max(y_is6) + 7)
+        ax2.set_xlabel("Indexed Knowledge Base Size (Chunks, log scale)")
+        ax2.set_ylabel("Median Query Latency p50 (ms)")
+        ax2.set_title("(b) CPU Retrieval Scaling (60 to 10,000 Chunks)")
+        ax2.grid(True, linestyle="--", alpha=0.35)
+        ax2.legend(loc="upper left", frameon=True, fontsize=7.6)
+
+        plt.tight_layout()
+        fig.savefig(FIG_DIR / "fig_oov_and_scaling.pdf", bbox_inches="tight")
+        fig.savefig(FIG_DIR / "fig_oov_and_scaling.png", dpi=600, bbox_inches="tight")
+        plt.close(fig)
 
     # ---- Figure 3: Pydantic v2 Contract Fuzzing & Recovery ----
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.8))
